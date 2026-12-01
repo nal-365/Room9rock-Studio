@@ -409,6 +409,7 @@ h1,h2,p{margin:0}
 .set-badge.brk{color:#8C7A54}
 .set-badge.brk .pip{background:#C9A96A}
 .set-row{display:flex;align-items:center;gap:4px;margin-bottom:8px;min-width:0;max-width:100%}
+.set-row[hidden]{display:none}
 .set-row .lbl{font-size:8.5px;font-weight:800;color:#A8AD9C;letter-spacing:.02em;flex:none;margin-right:1px}
 .set-pills{display:flex;align-items:center;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;padding:1px 0}
 .set-pills::-webkit-scrollbar{display:none}
@@ -423,6 +424,14 @@ h1,h2,p{margin:0}
 .set-pill.on{border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A}
 .set-pill.mine{border-style:solid;border-color:#DCD5C0}
 .set-pill.mine.on{border-color:#8FAE8C}
+.set-item{display:inline-flex;align-items:center;gap:1px;flex:none}
+.set-del{
+  width:14px;height:14px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:9px;line-height:1;color:#ACB1A0;border:1px solid transparent;background:transparent;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.set-del:hover{background:#F4F1E4;color:#BC6A4E}
+.set-del.armed{background:#F6E4DC;color:#B3563A;border-color:#D9A18C}
 .pm-head{display:flex;align-items:center;gap:5px;flex:none}
 .set-add{
   width:19px;height:19px;border-radius:50%;flex:none;line-height:1;
@@ -634,10 +643,10 @@ h1,h2,p{margin:0}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- 작업실 소리 — 타자 · 로파이 · 내 파일 · 유튜브 ---------- */
+/* ---------- 작업실 소리 — 타자 · 내 파일 · 유튜브 ---------- */
 .b-status{margin-bottom:9px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 .mixer{display:flex;flex-direction:column;gap:6px}
-.mix-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mix-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mix-t{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   height:44px;border-radius:10px;
@@ -662,20 +671,12 @@ h1,h2,p{margin:0}
 .mix-mute:hover{background:#F4F1E4}
 .mix-mute.off{color:#BC6A4E}
 
-/* BGM 소스 줄 — 로파이 곡 고르기 / 내 파일 이름 / 유튜브 링크 */
+/* BGM 소스 줄 — 내 파일 이름 / 유튜브 링크 (고른 타일이 있을 때만 한 줄을 차지한다) */
 .b-mixer{position:relative}
 .bgm-line{display:flex;align-items:center;gap:5px;height:22px;min-width:0}
+.bgm-line[hidden]{display:none}
 .bgm-pane{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
 .bgm-pane[hidden]{display:none}
-.bgm-lab{font-size:9px;font-weight:800;color:#A8AD9C;letter-spacing:.02em;flex:none}
-.bgm-chip{
-  height:22px;padding:0 9px;border-radius:999px;flex:none;
-  border:1px dashed var(--dash);background:var(--paper);
-  font-size:9.5px;font-weight:700;color:#7E856F;white-space:nowrap;
-  transition:background .16s ease,border-color .16s ease,color .16s ease;
-}
-.bgm-chip:hover{background:#F7F4E8}
-.bgm-chip.on{border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A}
 .bgm-name{font-size:9.5px;color:#6C7A5F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
 .bgm-x{width:18px;height:18px;border-radius:50%;font-size:8.5px;line-height:1;color:#9AA08E;flex:none}
 .bgm-x:hover{background:#F4F1E4;color:#BC6A4E}
@@ -922,20 +923,15 @@ h1,h2,p{margin:0}
           </div>
         </div>
 
-        <!-- 작업실 소리 (타자 · 로파이 · 내 파일 · 유튜브) -->
+        <!-- 작업실 소리 (타자 · 내 파일 · 유튜브) -->
         <section class="block b-mixer" id="mixer">
           <div class="sec-head">
             <h2>작업실 환경음 믹서</h2>
-            <span class="meta" id="mixMeta">4가지 소리</span>
+            <span class="meta" id="mixMeta">3가지 소리</span>
           </div>
           <div class="mixer">
             <div class="mix-row" id="mixRow" role="group" aria-label="작업실 소리 켜고 끄기"></div>
-            <div class="bgm-line" id="bgmLine">
-              <div class="bgm-pane" id="paneLofi" role="group" aria-label="로파이 곡 고르기">
-                <span class="bgm-lab">로파이</span>
-                <button class="bgm-chip" type="button" data-track="lofi1" aria-pressed="false">1 · 밤의 방</button>
-                <button class="bgm-chip" type="button" data-track="lofi2" aria-pressed="false">2 · 창밖엔 비</button>
-              </div>
+            <div class="bgm-line" id="bgmLine" hidden>
               <div class="bgm-pane" id="paneFile" hidden>
                 <span class="bgm-name" id="fileName">오디오 파일을 골라보세요</span>
                 <button class="bgm-x" id="fileClear" type="button" aria-label="내 파일 끄기">✕</button>
@@ -976,9 +972,9 @@ h1,h2,p{margin:0}
               <button class="preset" type="button" data-min="5">5분 휴식</button>
             </div>
             <div class="set-badge" id="setBadge" hidden><span class="pip" aria-hidden="true"></span><span id="setBadgeText">1 / 3 세트 · 집중</span></div>
-            <div class="set-row">
+            <div class="set-row" id="setRow" hidden>
               <span class="lbl">세트</span>
-              <div class="set-pills" id="setPills" role="group" aria-label="뽀모도로 세트 선택"></div>
+              <div class="set-pills" id="setPills" role="group" aria-label="내가 만든 뽀모도로 세트 선택"></div>
             </div>
             <div class="tbtns">
               <button class="btn start" id="startBtn" type="button">
@@ -1030,8 +1026,6 @@ h1,h2,p{margin:0}
 
 <!-- 직접 녹음한 타자 소리 (빌드 때 data URI 로 임베드) -->
 <audio id="typingAudio" src="assets/typing-loop.m4a" loop preload="auto" aria-hidden="true"></audio>
-<!-- 로파이 BGM — decodeAudioData 로 재생하고, fetch 가 막히는 곳에서만 이 요소로 대체한다 -->
-<audio id="lofiAudio" loop preload="none" aria-hidden="true"></audio>
 <!-- 내가 고른 오디오 파일 -->
 <audio id="fileAudio" loop preload="none" aria-hidden="true"></audio>
 <input id="fileInput" type="file" accept="audio/*" hidden aria-label="오디오 파일 고르기">
@@ -1143,52 +1137,23 @@ h1,h2,p{margin:0}
   }
 
   /* ---------- 작업실 소리 엔진 ----------
-     타자(직접 녹음한 루프) · 로파이 BGM(AudioBuffer + loop) · 내 파일(오디오 요소) · 유튜브(iframe).
+     타자(직접 녹음한 루프) · 내 파일(오디오 요소) · 유튜브(iframe).
      유튜브는 소리 경로가 없어 여기서는 켜짐 상태만 들고, 플레이어는 화면 쪽에서 만든다. */
-  var LOFI_TRACKS = [
-    { id: 'lofi1', name: '밤의 방', file: 'assets/lofi-1.m4a' },
-    { id: 'lofi2', name: '창밖엔 비', file: 'assets/lofi-2.m4a' }
-  ];
   var MIX = (function () {
-    var ctx = null, comp = null, amb = null;
     var master = 0.8, muted = false;
     var typingEl = $('#typingAudio');
     var fileEl = $('#fileAudio');
-    var fbEl = $('#lofiAudio');
     var CH = {
       typing: { on: false, vol: 0.62 },
-      lofi:   { on: false, vol: 0.55 },
       file:   { on: false, vol: 0.75 },
       yt:     { on: false, vol: 1 }
     };
-    var lofi = { track: 'lofi1', gain: null, src: null, buf: {}, load: {}, token: 0, fallback: false };
 
     function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function outLevel() { return muted ? 0 : master; }
-    function findTrack(id) {
-      for (var i = 0; i < LOFI_TRACKS.length; i++) if (LOFI_TRACKS[i].id === id) return LOFI_TRACKS[i];
-      return LOFI_TRACKS[0];
-    }
-
-    function init(c) {
-      comp = c.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 2.8;
-      comp.attack.value = 0.004; comp.release.value = 0.25;
-      amb = c.createGain();
-      amb.gain.value = outLevel();
-      comp.connect(amb); amb.connect(c.destination);
-    }
-
-    function ac() {
-      var c = audio();
-      if (!c) return null;
-      if (!comp) init(c);
-      ctx = c;
-      return c;
-    }
 
     function elVol(id, el) { if (el) el.volume = clamp01(outLevel() * CH[id].vol); }
-    function paintVolumes() { elVol('typing', typingEl); elVol('file', fileEl); elVol('lofi', fbEl); }
+    function paintVolumes() { elVol('typing', typingEl); elVol('file', fileEl); }
 
     function playEl(id, el, on) {
       if (!el) return;
@@ -1201,167 +1166,52 @@ h1,h2,p{margin:0}
       }
     }
 
-    function decode(c, ab) {
-      return new Promise(function (res, rej) {
-        var p = c.decodeAudioData(ab, res, function (e) { rej(e || new Error('decode')); });
-        if (p && typeof p.then === 'function') p.then(res, rej);
-      });
-    }
-
-    /* 로파이 파일은 fetch → decodeAudioData 로 받아 샘플 단위 루프로 재생한다 */
-    function loadTrack(id) {
-      if (lofi.buf[id]) return Promise.resolve(lofi.buf[id]);
-      if (lofi.load[id]) return lofi.load[id];
-      var meta = findTrack(id);
-      lofi.load[id] = fetch(meta.file).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.arrayBuffer();
-      }).then(function (ab) {
-        var c = ac();
-        if (!c) throw new Error('no audio context');
-        return decode(c, ab);
-      }).then(function (buf) {
-        lofi.buf[id] = buf;
-        return buf;
-      });
-      return lofi.load[id];
-    }
-
-    function ensureGain() {
-      var c = ac();
-      if (!c) return null;
-      if (!lofi.gain) {
-        lofi.gain = c.createGain();
-        lofi.gain.gain.value = CH.lofi.vol;
-        lofi.gain.connect(comp);
-      }
-      return lofi.gain;
-    }
-
-    function stopLofiSrc() {
-      if (lofi.src) {
-        try { lofi.src.stop(); } catch (e) {}
-        try { lofi.src.disconnect(); } catch (e) {}
-        lofi.src = null;
-      }
-      if (fbEl && !fbEl.paused) { try { fbEl.pause(); } catch (e) {} }
-    }
-
-    /* fetch 로 바이트를 못 읽는 곳(상대 경로 + file://)은 처음부터 <audio> 로 재생한다.
-       단독 HTML 은 파일이 data URI 로 들어가 있어 file:// 에서도 fetch·decode 가 된다. */
-    function canFetch(src) {
-      if (src.indexOf('data:') === 0) return true;
-      return location.protocol === 'http:' || location.protocol === 'https:';
-    }
-
-    function fallbackPlay(token, id) {
-      if (token !== lofi.token || !CH.lofi.on) return;
-      stopLofiSrc();
-      lofi.fallback = true;
-      fbEl.src = findTrack(id).file;
-      fbEl.loop = true;
-      elVol('lofi', fbEl);
-      var pr = fbEl.play();
-      if (pr && pr.catch) pr.catch(function () {});
-    }
-
-    function playLofi() {
-      var c = ac();
-      if (!c) return;
-      var id = lofi.track;
-      var token = ++lofi.token;
-      if (!canFetch(findTrack(id).file)) { fallbackPlay(token, id); return; }
-      ensureGain();
-      loadTrack(id).then(function (buf) {
-        if (token !== lofi.token || !CH.lofi.on) return;
-        stopLofiSrc();
-        var s = c.createBufferSource();
-        s.buffer = buf;
-        s.loop = true;
-        s.connect(lofi.gain);
-        s.start();
-        lofi.src = s;
-        lofi.fallback = false;
-      }).catch(function () { fallbackPlay(token, id); });
-    }
-
     function setChannel(id, on) {
       var ch = CH[id];
       if (!ch || !!on === ch.on) return;
       ch.on = !!on;
       if (id === 'typing') { playEl('typing', typingEl, ch.on); return; }
       if (id === 'file') { playEl('file', fileEl, ch.on); return; }
-      if (id === 'lofi') {
-        if (ch.on) playLofi();
-        else { lofi.token++; stopLofiSrc(); }
-      }
       /* yt — iframe 은 화면 쪽에서 다룬다 */
-    }
-
-    function setLofiTrack(id, playNow) {
-      if (!findTrack(id)) return false;
-      var changed = id !== lofi.track;
-      lofi.track = id;
-      if (playNow && CH.lofi.on && (changed || !lofi.src)) playLofi();
-      return changed;
     }
 
     function setVol(id, v) {
       if (!CH[id]) return;
       CH[id].vol = clamp01(v);
-      if (id === 'lofi' && lofi.gain && ctx) {
-        lofi.gain.gain.setTargetAtTime(CH[id].vol, ctx.currentTime, 0.05);
-      }
       paintVolumes();
     }
 
     function setMaster(v) {
       master = clamp01(v);
-      if (ctx && amb) {
-        var t = ctx.currentTime;
-        amb.gain.cancelScheduledValues(t);
-        amb.gain.setTargetAtTime(outLevel(), t, 0.04);
-      }
       paintVolumes();
     }
 
     function setMute(m) {
       muted = !!m;
-      if (ctx && amb) {
-        var t = ctx.currentTime;
-        amb.gain.cancelScheduledValues(t);
-        amb.gain.setTargetAtTime(outLevel(), t, 0.04);
-      }
       paintVolumes();
     }
 
     function debug() {
-      var b = lofi.buf[lofi.track];
       return {
-        track: lofi.track,
-        decoded: !!b,
-        duration: b ? b.duration : 0,
-        sampleRate: b ? b.sampleRate : 0,
-        channels: b ? b.numberOfChannels : 0,
-        playing: !!lofi.src,
-        fallback: lofi.fallback,
-        fallbackPlaying: !!(fbEl && !fbEl.paused),
-        ready: !!((b && b.duration > 0) || (fbEl && fbEl.readyState > 0)),
-        elementError: (fbEl && fbEl.error) ? fbEl.error.code : null,
         typing: !!(typingEl && !typingEl.paused),
-        file: !!(fileEl && !fileEl.paused)
+        typingDur: (typingEl && typingEl.duration) || 0,
+        typingVol: typingEl ? typingEl.volume : 0,
+        file: !!(fileEl && !fileEl.paused),
+        fileDur: (fileEl && fileEl.duration) || 0,
+        fileVol: fileEl ? fileEl.volume : 0,
+        master: master,
+        muted: muted,
+        on: { typing: CH.typing.on, file: CH.file.on, yt: CH.yt.on }
       };
     }
 
     return {
-      unlock: ac,
+      unlock: function () { audio(); },
       set: setChannel,
       setVol: setVol,
       setMaster: setMaster,
       setMute: setMute,
-      setLofiTrack: setLofiTrack,
-      lofiTrack: function () { return lofi.track; },
-      files: function () { return { typing: typingEl, file: fileEl, lofi: fbEl }; },
+      files: function () { return { typing: typingEl, file: fileEl }; },
       isOn: function (id) { return !!(CH[id] && CH[id].on); },
       isMuted: function () { return muted; },
       master: function () { return master; },
@@ -2109,10 +1959,10 @@ h1,h2,p{margin:0}
   var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset'));
   var baseTitle = document.title;
 
-  /* --- 세트: 기본 25+5 × 1·2·3 + 직접 만든 세트 --- */
+  /* --- 세트: 직접 만든 세트만 (기본은 25분 집중 · 5분 휴식 프리셋) --- */
   var SET_LIMIT = 8;
-  var REP_PILLS = [1, 2, 3];
   var setPillsEl = $('#setPills');
+  var setRowEl = $('#setRow');
   var setBadgeEl = $('#setBadge');
   var setBadgeText = $('#setBadgeText');
   var setPop = $('#setPop');
@@ -2127,7 +1977,7 @@ h1,h2,p{margin:0}
     return x && typeof x.id === 'string' && Number(x.focus) > 0 && Number(x.brk) > 0 && Number(x.reps) > 0;
   }).slice(0, SET_LIMIT);
 
-  var setPick = String(store.get('setpick', 'n1') || 'n1');
+  var setPick = String(store.get('setpick', '') || '');
   var run = { on: false, idx: 1, reps: 1, focus: 25, brk: 5, name: '' };
 
   function clampInt(v, lo, hi) {
@@ -2140,19 +1990,58 @@ h1,h2,p{margin:0}
     return null;
   }
   function setByKey(key) {
-    if (!key) return null;
-    if (key.indexOf('c:') === 0) {
-      var c = customById(key.slice(2));
-      return c ? { id: c.id, name: c.name || '', focus: c.focus, brk: c.brk, reps: c.reps } : null;
-    }
-    var m = /^n(\d+)$/.exec(key);
-    if (!m) return null;
-    var reps = Number(m[1]);
-    if (!(reps >= 1)) return null;
-    return { id: key, name: reps + '세트', focus: 25, brk: 5, reps: reps, plain: true };
+    if (!key || key.indexOf('c:') !== 0) return null;
+    var c = customById(key.slice(2));
+    return c ? { id: c.id, name: c.name || '', focus: c.focus, brk: c.brk, reps: c.reps } : null;
   }
-  /* n1 = 예전처럼 한 번짜리 세션(프리셋 25/5 를 그대로 따른다) */
-  function activeSet() { return setPick === 'n1' ? null : setByKey(setPick); }
+  /* 고른 세트가 없으면 프리셋(25분 집중 · 5분 휴식)을 그대로 따른다 */
+  function activeSet() { return setByKey(setPick); }
+  /* 예전 저장값(`n1`·`n2`·`n3`, 지워진 세트)은 조용히 무시 */
+  if (!setByKey(setPick)) setPick = '';
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setLabelOf(key) {
+    var st = setByKey(key);
+    return st ? (st.name || (st.focus + '+' + st.brk + ' ×' + st.reps)) : '';
+  }
+
+  /* 세트 지우기 — × 를 한 번 누르면 확인 상태, 같은 × 를 한 번 더 누르면 지운다 */
+  var delArm = { key: '', timer: null };
+  function disarmDel() {
+    delArm.key = '';
+    if (delArm.timer) { clearTimeout(delArm.timer); delArm.timer = null; }
+    Array.prototype.forEach.call(setPillsEl.querySelectorAll('.set-del.armed'), function (b) {
+      b.classList.remove('armed');
+    });
+  }
+  function deleteSet(key) {
+    var i, hit = null;
+    for (i = 0; i < customSets.length; i++) {
+      if ('c:' + customSets[i].id === key) { hit = customSets[i]; break; }
+    }
+    if (!hit) return;
+    var label = hit.name || (hit.focus + '+' + hit.brk + ' ×' + hit.reps);
+    customSets.splice(i, 1);
+    store.set('sets', customSets);
+    var wasActive = setPick === key;
+    if (wasActive) {
+      /* 돌고 있던 세트를 지우면 기본 한 번짜리 타이머(프리셋)로 돌아간다 */
+      setPick = '';
+      store.set('setpick', '');
+      running = false;
+      stopTicking();
+      run = { on: false, idx: 1, reps: 1, focus: 25, brk: 5, name: '' };
+      setTimer(mode === 5 ? 'break' : 'focus', mode);
+      paintPresets();
+      renderTimer();
+    }
+    paintSets();
+    toast('「' + label + '」 세트를 지웠어요' + (wasActive ? ' · 기본 타이머로 돌아갔어요' : ''));
+  }
 
   function fmt(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000));
@@ -2178,20 +2067,21 @@ h1,h2,p{margin:0}
 
   function paintSets() {
     if (!setPillsEl) return;
-    var html = REP_PILLS.map(function (n) {
-      var key = 'n' + n;
-      return '<button type="button" class="set-pill' + (setPick === key ? ' on' : '') + '" data-set="' + key +
-        '" aria-pressed="' + (setPick === key ? 'true' : 'false') + '" title="25분 집중 · 5분 휴식 × ' + n +
-        '세트" aria-label="25+5 ' + n + '세트">' + n + '세트</button>';
-    }).join('');
-    html += customSets.map(function (c) {
+    /* 만든 세트가 없으면 세트 줄 자체를 띄우지 않는다 — 제목 옆 ＋ 로 만들면 여기에 바로 나타난다 */
+    if (setRowEl) setRowEl.hidden = customSets.length === 0;
+    setPillsEl.innerHTML = customSets.map(function (c) {
       var key = 'c:' + c.id;
-      var label = (c.name || (c.focus + '+' + c.brk + ' ×' + c.reps));
-      return '<button type="button" class="set-pill mine' + (setPick === key ? ' on' : '') + '" data-set="' + key +
-        '" aria-pressed="' + (setPick === key ? 'true' : 'false') + '" title="' + c.focus + '분 집중 · ' + c.brk +
-        '분 휴식 × ' + c.reps + '세트" aria-label="' + label + ' 세트">' + label + '</button>';
+      var label = escHtml(c.name || (c.focus + '+' + c.brk + ' ×' + c.reps));
+      var on = setPick === key;
+      return '<span class="set-item">' +
+        '<button type="button" class="set-pill mine' + (on ? ' on' : '') + '" data-set="' + key +
+        '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + c.focus + '분 집중 · ' + c.brk +
+        '분 휴식 × ' + c.reps + '세트" aria-label="' + label + ' 세트">' + label + '</button>' +
+        '<button type="button" class="set-del" data-del="' + key + '" title="' + label +
+        ' 세트 지우기" aria-label="' + label + ' 세트 지우기">×</button>' +
+        '</span>';
     }).join('');
-    setPillsEl.innerHTML = html;
+    if (!customSets.length) { paintSetBadge(); return; }
     var act = setPillsEl.querySelector('.set-pill.on');
     if (act) {
       var left = act.offsetLeft - (setPillsEl.clientWidth - act.offsetWidth) / 2;
@@ -2343,7 +2233,7 @@ h1,h2,p{margin:0}
     stopTicking();
     run.on = false;
     run.idx = 1;
-    if (setPick !== 'n1') { setPick = 'n1'; store.set('setpick', 'n1'); }
+    if (setPick) { setPick = ''; store.set('setpick', ''); }
     mode = next;
     setTimer(next === 5 ? 'break' : 'focus', next);
     store.set('mode', mode);
@@ -2373,8 +2263,22 @@ h1,h2,p{margin:0}
   }
 
   setPillsEl.addEventListener('click', function (ev) {
+    /* 지우기 — 작은 × 를 한 번 누르면 확인, 같은 × 를 한 번 더 누르면 지운다 */
+    var del = ev.target.closest ? ev.target.closest('.set-del') : null;
+    if (del) {
+      var dkey = del.getAttribute('data-del');
+      if (delArm.key === dkey) { disarmDel(); deleteSet(dkey); return; }
+      disarmDel();
+      delArm.key = dkey;
+      del.classList.add('armed');
+      del.setAttribute('aria-label', '한 번 더 누르면 ' + setLabelOf(dkey) + ' 세트를 지워요');
+      delArm.timer = setTimeout(disarmDel, 3000);
+      toast('한 번 더 누르면 「' + setLabelOf(dkey) + '」 세트를 지워요');
+      return;
+    }
     var b = ev.target.closest ? ev.target.closest('.set-pill') : null;
     if (!b) return;
+    disarmDel();
     pickSet(b.getAttribute('data-set'), false);
   });
 
@@ -2578,10 +2482,9 @@ h1,h2,p{margin:0}
     toast('오늘 출퇴근 기록을 지웠어요');
   });
 
-  /* ---------- 작업실 소리 UI — 타자 · 로파이 · 내 파일 · 유튜브 ---------- */
+  /* ---------- 작업실 소리 UI — 타자 · 내 파일 · 유튜브 ---------- */
   var SOUND_LIST = [
     { id: 'typing', icon: '⌨️', name: '타자' },
-    { id: 'lofi', icon: '🎧', name: '로파이' },
     { id: 'file', icon: '📁', name: '내 파일' },
     { id: 'yt', icon: '▶️', name: '유튜브' }
   ];
@@ -2597,6 +2500,7 @@ h1,h2,p{margin:0}
   /* 파일·유튜브는 새로 연 화면에서 저절로 이어지지 않는다(파일은 브라우저에 남지 않음) */
   mixWant.file = false;
   mixWant.yt = false;
+  /* 예전 버전의 로파이 키(mix.lofi · lofitrack)는 읽지 않고 넘긴다 — 저장값에 남아 있어도 오류 없음 */
 
   mixRow.innerHTML = SOUND_LIST.map(function (s) {
     return '<button type="button" class="mix-t" data-id="' + s.id + '" aria-pressed="false" aria-label="' + s.name + ' 켜기">' +
@@ -2633,8 +2537,8 @@ h1,h2,p{margin:0}
     mixMuteBtn.setAttribute('aria-label', m ? '전체 소리 켜기' : '전체 소리 끄기');
   }
 
-  /* ---- BGM 소스 줄: 로파이 곡 / 내 파일 이름 / 유튜브 링크 ---- */
-  var paneLofi = $('#paneLofi');
+  /* ---- BGM 소스 줄: 내 파일 이름 / 유튜브 링크 (고른 타일이 있을 때만 띄운다) ---- */
+  var bgmLine = $('#bgmLine');
   var paneFile = $('#paneFile');
   var paneYt = $('#paneYt');
   var fileNameEl = $('#fileName');
@@ -2645,37 +2549,12 @@ h1,h2,p{margin:0}
   var fileUrl = null;
   var fileName = '';
 
-  var lofiTrack = store.get('lofitrack', 'lofi1');
-  if (!LOFI_TRACKS.some(function (t) { return t.id === lofiTrack; })) lofiTrack = 'lofi1';
-  MIX.setLofiTrack(lofiTrack, false);
-
   function showPane(which) {
-    paneLofi.hidden = which !== 'lofi';
     paneFile.hidden = which !== 'file';
     paneYt.hidden = which !== 'yt';
+    bgmLine.hidden = !which;
   }
-  function paintTracks() {
-    Array.prototype.forEach.call(paneLofi.querySelectorAll('.bgm-chip'), function (b) {
-      var on = b.getAttribute('data-track') === lofiTrack;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', '로파이 ' + b.textContent.trim() + (on ? ' 재생 중' : ' 으로 재생'));
-    });
-  }
-  paintTracks();
-
-  paneLofi.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('.bgm-chip') : null;
-    if (!b) return;
-    lofiTrack = b.getAttribute('data-track');
-    store.set('lofitrack', lofiTrack);
-    MIX.unlock();
-    MIX.setLofiTrack(lofiTrack, true);
-    mixWant.lofi = true;
-    MIX.set('lofi', true);
-    paintTracks(); paintTile('lofi'); saveMix(); paintMix();
-  });
-
+  showPane('');
   /* 내 파일 — 고른 파일을 그대로 루프 재생 */
   function startFile() {
     if (!fileName) { fileInput.value = ''; fileInput.click(); return; }
@@ -2820,7 +2699,7 @@ h1,h2,p{margin:0}
       toast('유튜브 링크를 붙여넣고 ▶ 를 눌러요');
       return;
     }
-    if (id === 'lofi') showPane('lofi');
+    showPane('');
     mixWant[id] = !mixWant[id];
     mixPending = false;
     MIX.set(id, mixWant[id]);
@@ -2857,14 +2736,14 @@ h1,h2,p{margin:0}
     if (!mixPending) return false;
     mixPending = false;
     MIX.unlock();
-    ['typing', 'lofi'].forEach(function (id) {
+    ['typing'].forEach(function (id) {
       if (mixWant[id]) MIX.set(id, true);
     });
     paintMix();
     return true;
   }
   (function restoreMix() {
-    var any = mixWant.typing || mixWant.lofi;
+    var any = mixWant.typing;
     if (!any) return;
     mixPending = true;
     paintMix();
@@ -2906,7 +2785,7 @@ h1,h2,p{margin:0}
   var FB_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
   var SYNC_KEYS = ['light', 'seasonfx', 'status', 'attendance', 'schedule', 'brush',
                    'mode', 'sessions', 'worklog', 'mix', 'mixmute', 'mixvol',
-                   'lofitrack', 'ytid', 'sets', 'setpick'];
+                   'ytid', 'sets', 'setpick'];
 
   var cloud = {
     user: null, auth: null, db: null, ref: null, unsub: null,
@@ -2965,7 +2844,7 @@ h1,h2,p{margin:0}
     var older = (newer === remote) ? local : remote;
     var out = {};
     var SINGLE = ['light', 'seasonfx', 'status', 'schedule', 'brush', 'mode', 'sessions', 'mix', 'mixmute', 'mixvol',
-                  'lofitrack', 'ytid', 'sets', 'setpick'];
+                  'ytid', 'sets', 'setpick'];
 
     for (var i = 0; i < SINGLE.length; i++) {
       var k = SINGLE[i];
@@ -3031,7 +2910,6 @@ h1,h2,p{margin:0}
     paintSeasonChip();
     SOUND_LIST.forEach(function (s) { paintTile(s.id); });
     paintMix();
-    paintTracks();
     paintSets();
     paintPresets();
     requestAnimationFrame(fxRefresh);
@@ -3091,14 +2969,8 @@ h1,h2,p{margin:0}
         store.set('mix', st.mix);
         SOUND_LIST.forEach(function (s) { mixWant[s.id] = !!(st.mix[s.id] && st.mix[s.id].on); });
         /* 다른 기기에서 켜둔 소리는 저절로 울리지 않는다 — 다음 탭에 이어서 */
-        if (mixWant.typing || mixWant.lofi) mixPending = true;
+        if (mixWant.typing) mixPending = true;
         mixWant.file = mixWant.yt = false;
-      }
-      if (typeof st.lofitrack === 'string' && LOFI_TRACKS.some(function (t) { return t.id === st.lofitrack; })) {
-        lofiTrack = st.lofitrack;
-        store.set('lofitrack', lofiTrack);
-        MIX.setLofiTrack(lofiTrack, false);
-        paintTracks();
       }
       if (typeof st.ytid === 'string' && st.ytid && parseYtId(st.ytid)) {
         ytId = st.ytid;
@@ -3110,6 +2982,8 @@ h1,h2,p{margin:0}
           return x && typeof x.id === 'string' && Number(x.focus) > 0 && Number(x.brk) > 0 && Number(x.reps) > 0;
         }).slice(0, SET_LIMIT);
         store.set('sets', customSets);
+        /* 다른 기기에서 세트를 지웠거나 옛 n1·n2·n3 선택이 남아 있으면 기본 프리셋으로 */
+        if (!setByKey(setPick)) { setPick = ''; store.set('setpick', ''); }
       }
       if (typeof st.setpick === 'string' && setByKey(st.setpick)) {
         setPick = st.setpick;
@@ -3474,7 +3348,7 @@ h1,h2,p{margin:0}
     signOut: cloudSignOut,
     mix: function () { return MIX.debug(); },
     sounds: function () {
-      return { want: JSON.parse(JSON.stringify(mixWant)), pending: mixPending, track: lofiTrack,
+      return { want: JSON.parse(JSON.stringify(mixWant)), pending: mixPending,
                ytId: ytId, ytOn: !!mixWant.yt, iframe: !!ytPop.querySelector('iframe') };
     },
     timer: function () {
