@@ -2876,8 +2876,8 @@ h1,h2,p{margin:0}
       if (!src) { toast('이 곡을 불러오지 못했어요'); return; }
       if (cur !== t.id || fileAudio.getAttribute('src') !== src) {
         cur = t.id;
+        /* iOS Safari 에서도 끊기지 않게 src 만 바꾸고 바로 재생한다(load() 를 따로 부르지 않음) */
         fileAudio.src = src;
-        try { fileAudio.load(); } catch (e) {}
       }
       mixWant.file = true;
       mixPending = false;
@@ -2965,33 +2965,33 @@ h1,h2,p{margin:0}
       var i = idx(id);
       if (i < 0) return;
       var wasCur = cur === id;
+      /* 재생 중이던 곡을 빼면, 다음 곡으로 먼저 넘어간 뒤에 파일을 놓아준다 */
+      var nextId = '';
+      if (wasCur && tracks.length > 1) nextId = (tracks[i + 1] || tracks[i - 1]).id;
       tracks.splice(i, 1);
-      drop(id);
-      if (wasCur) {
-        if (!tracks.length) {
-          cur = '';
-          mixWant.file = false;
-          stopAudio();
-          paintTile('file');
-          saveMix();
-        } else {
-          var next = tracks[Math.min(i, tracks.length - 1)].id;
-          if (mixWant.file && !fileAudio.paused) play(next);
-          else cur = next;
-        }
+      if (nextId) {
+        if (mixWant.file && !fileAudio.paused) play(nextId);
+        else cur = nextId;
+      } else if (wasCur) {
+        cur = '';
+        mixWant.file = false;
+        stopAudio();
+        paintTile('file');
+        saveMix();
       }
+      drop(id);
       save();
       paintMix();
       render();
     }
     function clearAll() {
+      stopAudio();
       tracks = [];
       Object.keys(urls).forEach(function (id) { try { URL.revokeObjectURL(urls[id]); } catch (e) {} });
       recs = {};
       urls = {};
       cur = '';
       mixWant.file = false;
-      stopAudio();
       dbClear();
       paintTile('file');
       saveMix();
