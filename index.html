@@ -119,6 +119,48 @@ h1,h2,p{margin:0}
 }
 .chip[hidden]{display:none}
 
+/* ---------- 구글 로그인 · 클라우드 동기화 ---------- */
+.sync-wrap{position:relative;display:inline-flex;flex:none}
+.chip.sync{
+  gap:5px;padding:0 9px;cursor:pointer;
+  transition:transform .12s ease,background .18s ease,box-shadow .18s ease;
+}
+.chip.sync:active{transform:scale(.96)}
+.chip.sync:hover{background:#FFFDF6}
+.chip.sync .g{
+  display:grid;place-items:center;flex:none;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--sage-500);color:#FDFBF4;
+  font-size:9px;font-weight:800;line-height:1;letter-spacing:0;
+}
+.chip.sync .dot{width:5px;height:5px;border-radius:50%;background:#C6CFC2;flex:none}
+.chip.sync .dot.on{background:var(--sage-700)}
+.chip.sync .dot.busy{background:#C4A265}
+.chip.sync .dot.warn{background:#B08C86}
+.chip.sync.on{background:#F1F6EA;border-color:rgba(143,174,140,.6)}
+.chip.sync.on .g{background:var(--sage-700)}
+.sync-pop{
+  position:absolute;top:calc(100% + 7px);right:0;z-index:40;
+  width:196px;padding:10px 11px 11px;border-radius:12px;
+  background:var(--cream);border:1px solid var(--line);
+  box-shadow:0 18px 32px -20px rgba(43,58,35,.55),0 2px 7px rgba(43,58,35,.08);
+  font-size:10.5px;line-height:1.4;color:var(--ink-2);text-align:left;
+}
+.sync-pop b{
+  display:block;margin-bottom:3px;font-size:10.5px;font-weight:700;color:var(--sage-900);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sync-pop .sp-line{margin:0 0 9px;color:var(--ink-3)}
+.sync-pop .sp-row{display:flex;gap:6px}
+.sync-pop .sp-btn{
+  flex:1 1 0;min-width:0;height:26px;border-radius:8px;
+  border:1px dashed var(--dash);background:var(--paper);
+  font-size:10px;font-weight:700;color:#4B5744;
+  transition:background .16s ease,border-color .16s ease;
+}
+.sync-pop .sp-btn:hover{background:#F4F1E4;border-color:var(--sage-500)}
+.sync-pop .sp-btn.ghost{background:transparent;color:#7E856F}
+
 /* ---------- 올해 진행 (335 / 365) ---------- */
 .year{
   display:inline-flex;align-items:center;gap:12px;flex:none;
@@ -558,6 +600,11 @@ h1,h2,p{margin:0}
 .chip.season:active{transform:scale(.96)}
 .chip.season.off{background:transparent;border:1px dashed rgba(255,255,255,.85);box-shadow:none;color:#5E6A53}
 
+@media (max-width:767px){
+  /* 좁은 화면에서는 구글 배지만 — 헤더 한 줄에 계절·낮밤 칩과 나란히 */
+  .chip.sync .lbl{display:none}
+  .chip.sync{padding:0 6px}
+}
 @media (max-width:380px){
   body{padding-left:10px;padding-right:10px}
   .frame{padding:11px 11px 10px;border-radius:23px}
@@ -565,6 +612,7 @@ h1,h2,p{margin:0}
   .card{padding:11px}
   .clock{font-size:31px}
   .chip{font-size:10.5px;padding:0 8px}
+  .chip.sync{padding:0 7px;gap:4px}
   .dcell{height:31px}
   .year{gap:8px;padding:0 8px 0 8px}
   .year-track{width:42px}
@@ -674,6 +722,20 @@ h1,h2,p{margin:0}
           <button class="chip season" id="seasonChip" type="button" aria-pressed="true" title="계절 효과 켜고 끄기">❄️ 겨울</button>
           <button class="chip time" id="timeChip" type="button" aria-label="낮과 밤 바꾸기">☀️ 낮</button>
           <button class="chip auto" id="autoChip" type="button" hidden>자동</button>
+        </div>
+        <!-- 구글 로그인 · 클라우드 동기화 — 배포된 주소에서만 나타난다 -->
+        <div class="sync-wrap">
+          <button class="chip sync" id="syncBtn" type="button" hidden aria-haspopup="true" aria-expanded="false" aria-label="구글 계정으로 로그인">
+            <span class="g" aria-hidden="true">G</span><span class="lbl">로그인</span>
+          </button>
+          <div class="sync-pop" id="syncPop" hidden role="dialog" aria-label="클라우드 동기화">
+            <b id="syncEmail">구글 로그인</b>
+            <p class="sp-line" id="syncLine">이 브라우저에만 저장하고 있어요.</p>
+            <div class="sp-row">
+              <button class="sp-btn" id="syncNow" type="button">지금 동기화</button>
+              <button class="sp-btn ghost" id="syncOut" type="button">로그아웃</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -840,6 +902,7 @@ h1,h2,p{margin:0}
     },
     set: function (k, v) {
       try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+      cloudTouch();
     }
   };
 
@@ -2358,6 +2421,558 @@ h1,h2,p{margin:0}
     toast(seasonFxOn ? seasonLabel() + ' 효과를 켰어요' : '계절 효과를 껐어요');
   });
 
+/* ---------- 구글 로그인 · 클라우드 동기화 ---------- */
+  /* 플래너·서재와 같은 Firebase 프로젝트를 쓰되 문서는 따로 둔다:
+     planners/{uid}/state/studio  (플래너 state/main · 서재 state/booknook 과 절대 섞이지 않음)
+     로그인하지 않았거나 file:// 로 연 단독 파일은 지금처럼 localStorage 만으로 동작한다. */
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyCkQ0DBbl1q-YTr5GSH0SG_FbJgRW0Nn6g',
+    authDomain: 'room9rock-planner.firebaseapp.com',
+    projectId: 'room9rock-planner',
+    storageBucket: 'room9rock-planner.firebasestorage.app',
+    messagingSenderId: '634990322785',
+    appId: '1:634990322785:web:c953af4a2417c9390a3620'
+  };
+  var FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  var FB_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+  var SYNC_KEYS = ['light', 'seasonfx', 'status', 'attendance', 'schedule', 'brush',
+                   'mode', 'sessions', 'worklog', 'mix', 'mixmute', 'mixvol'];
+
+  var cloud = {
+    user: null, auth: null, db: null, ref: null, unsub: null,
+    applying: false, timer: null, mode: 'local', booted: false, quiet: false,
+    clientId: 'st' + Math.random().toString(36).slice(2, 10),
+    savedAt: store.get('syncat', '') || ''
+  };
+
+  var syncBtn = $('#syncBtn');
+  var syncPop = $('#syncPop');
+  var syncEmailEl = $('#syncEmail');
+  var syncLineEl = $('#syncLine');
+  var syncNowBtn = $('#syncNow');
+  var syncOutBtn = $('#syncOut');
+
+  function syncHttp() {
+    return location.protocol === 'http:' || location.protocol === 'https:';
+  }
+
+  /* ---------- 상태 모으기 / 펴기 ---------- */
+  function collectState() {
+    var o = {};
+    for (var i = 0; i < SYNC_KEYS.length; i++) o[SYNC_KEYS[i]] = store.get(SYNC_KEYS[i], null);
+    o.savedAt = cloud.savedAt || '';
+    return o;
+  }
+
+  function stateAt(st) {
+    var t = st && st.savedAt ? Date.parse(st.savedAt) : 0;
+    return isNaN(t) ? 0 : t || 0;
+  }
+
+  function stateIsEmpty(st) {
+    if (!st) return true;
+    var att = Array.isArray(st.attendance) ? st.attendance.length : 0;
+    var wl = Array.isArray(st.worklog) ? st.worklog.length : 0;
+    var sch = Array.isArray(st.schedule) ? st.schedule.filter(function (v) { return v >= 0; }).length : 0;
+    return !att && !wl && !sch;
+  }
+
+  function stateFingerprint(st) {
+    if (!st) return '';
+    var o = {};
+    for (var i = 0; i < SYNC_KEYS.length; i++) {
+      var k = SYNC_KEYS[i];
+      o[k] = st[k] === undefined ? null : st[k];
+    }
+    return JSON.stringify(o);
+  }
+
+  /* 로컬과 클라우드를 합친다 — 어느 쪽도 지우지 않고, 쌓이는 기록은 합집합.
+     취향 설정(낮밤·계절·상태·시간표·브러시·프리셋·세션·믹서)은 더 최근에 바뀐 쪽을 쓴다. */
+  function mergeState(local, remote) {
+    var lt = stateAt(local), rt = stateAt(remote);
+    var newer = (rt > lt) ? remote : local;
+    var older = (newer === remote) ? local : remote;
+    var out = {};
+    var SINGLE = ['light', 'seasonfx', 'status', 'schedule', 'brush', 'mode', 'sessions', 'mix', 'mixmute', 'mixvol'];
+
+    for (var i = 0; i < SINGLE.length; i++) {
+      var k = SINGLE[i];
+      out[k] = (newer[k] === undefined || newer[k] === null) ? older[k] : newer[k];
+    }
+
+    /* 출석 — 날짜 집합이라 합친다 */
+    var att = [], seen = {};
+    [older.attendance, newer.attendance].forEach(function (list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (d) {
+        if (typeof d === 'string' && d && !seen[d]) { seen[d] = 1; att.push(d); }
+      });
+    });
+    att.sort();
+    out.attendance = att;
+
+    /* 출퇴근 기록 — 날짜별로 합치고, 같은 날은 퇴근 시각이 적힌 쪽을 남긴다 */
+    var byDate = {}, order = [];
+    function eatLog(list, isNewer) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (e) {
+        if (!e || typeof e.date !== 'string' || typeof e['in'] !== 'string' || !e['in']) return;
+        var cur = byDate[e.date];
+        if (!cur) {
+          byDate[e.date] = { date: e.date, 'in': e['in'], out: e.out || null };
+          order.push(e.date);
+          return;
+        }
+        if (!cur.out && e.out) cur.out = e.out;
+        else if (!cur.out && !e.out && isNewer) cur['in'] = e['in'];
+      });
+    }
+    eatLog(older.worklog, false);
+    eatLog(newer.worklog, true);
+    out.worklog = order.map(function (d) { return byDate[d]; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; })
+      .slice(-WORK_LIMIT);
+
+    out.savedAt = new Date(Math.max(lt, rt)).toISOString();
+    return {
+      state: out,
+      dirty: stateFingerprint(out) !== stateFingerprint(remote),
+      gained: stateFingerprint(out) !== stateFingerprint(local)
+    };
+  }
+
+  function repaintAll() {
+    paintTone();
+    paintStatus();
+    renderAttendance(false);
+    renderCalendar();
+    repaintWheel();
+    paintSchedInfo();
+    paintSessions();
+    presetBtns.forEach(function (b) {
+      var on = Number(b.dataset.min) === mode;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderTimer();
+    paintWork();
+    paintSeasonChip();
+    SOUND_LIST.forEach(function (s) { paintTile(s.id); });
+    paintMix();
+    requestAnimationFrame(fxRefresh);
+  }
+
+  /* 클라우드 → 이 기기. 화면은 다시 그리되 소리는 저절로 켜지 않는다. */
+  function applyState(st) {
+    if (!st || typeof st !== 'object') return;
+    cloud.applying = true;
+    try {
+      if (st.light === 'auto' || st.light === 'day' || st.light === 'sunset' || st.light === 'night') {
+        lightState = st.light;
+        store.set('light', lightState);
+      }
+      if (typeof st.seasonfx === 'boolean') {
+        seasonFxOn = st.seasonfx;
+        store.set('seasonfx', seasonFxOn);
+      }
+      if (st.status && typeof st.status === 'object') {
+        var si = Number(st.status.i);
+        if (!(si >= 0 && si < STATUS.length)) si = 0;
+        statusState = { i: si, custom: String(st.status.custom || '').slice(0, 12) };
+        store.set('status', statusState);
+      }
+      if (Array.isArray(st.attendance)) {
+        attendance = st.attendance.filter(function (s) { return typeof s === 'string'; });
+        attSet = new Set(attendance);
+        attendance = Array.from(attSet);
+        store.set('attendance', attendance);
+      }
+      if (Array.isArray(st.schedule)) {
+        var sc = st.schedule.slice(0, 24).map(function (v) {
+          return (v === -1 || v === 0 || v === 1 || v === 2 || v === 3) ? v : -1;
+        });
+        while (sc.length < 24) sc.push(-1);
+        sched = sc;
+        store.set('schedule', sched);
+      }
+      if (typeof st.brush === 'number' && (st.brush === -1 || (st.brush >= 0 && st.brush < CATS.length))) {
+        brush = st.brush;
+        store.set('brush', brush);
+      }
+      if (Array.isArray(st.worklog)) {
+        worklog = st.worklog.filter(function (e) {
+          return e && typeof e.date === 'string' && typeof e['in'] === 'string' && e['in'];
+        }).slice(-WORK_LIMIT);
+        store.set('worklog', worklog);
+      }
+      if (st.sessions && typeof st.sessions === 'object' && typeof st.sessions.count === 'number') {
+        store.set('sessions', {
+          date: typeof st.sessions.date === 'string' ? st.sessions.date : '',
+          count: Math.max(0, Math.floor(st.sessions.count))
+        });
+      }
+      if (st.mix && typeof st.mix === 'object') {
+        store.set('mix', st.mix);
+        SOUND_LIST.forEach(function (s) { mixWant[s.id] = !!(st.mix[s.id] && st.mix[s.id].on); });
+      }
+      if (typeof st.mixmute === 'boolean') {
+        store.set('mixmute', st.mixmute);
+        MIX.setMute(st.mixmute);
+      }
+      if (typeof st.mixvol === 'number' && st.mixvol >= 0 && st.mixvol <= 100) {
+        store.set('mixvol', st.mixvol);
+        mixVolEl.value = String(st.mixvol);
+        MIX.setMaster(st.mixvol / 100);
+      }
+      if (typeof st.mode === 'number' && PRESETS.indexOf(st.mode) >= 0 && !running && mode !== st.mode) {
+        setMode(st.mode);
+      }
+      if (typeof st.savedAt === 'string' && st.savedAt) {
+        cloud.savedAt = st.savedAt;
+        try { localStorage.setItem(NS + 'syncat', JSON.stringify(cloud.savedAt)); } catch (e) {}
+      }
+      repaintAll();
+    } catch (e) {}
+    cloud.applying = false;
+  }
+
+  /* ---------- 로컬 변경 → 클라우드 (1초 묶어서) ---------- */
+  function cloudTouch() {
+    if (!cloud || !cloud.user || !cloud.ref || cloud.applying) return;
+    if (cloud.mode === 'denied') return;
+    cloud.savedAt = new Date().toISOString();
+    try { localStorage.setItem(NS + 'syncat', JSON.stringify(cloud.savedAt)); } catch (e) {}
+    if (cloud.timer) clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(function () { cloud.timer = null; cloudPush(); }, 1000);
+  }
+
+  function cloudParse(data) {
+    if (!data) return null;
+    try {
+      if (typeof data.stateJson === 'string' && data.stateJson) {
+        var o = JSON.parse(data.stateJson);
+        if (o && typeof o === 'object') return o;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function cloudIsDenied(err) {
+    if (!err) return false;
+    var code = String(err.code || ''), msg = String(err.message || '');
+    if (!/permission-denied/i.test(code)) return false;
+    if (/has not been used|is disabled|SERVICE_DISABLED|not been enabled/i.test(msg)) return false;
+    return true;
+  }
+
+  function cloudError(err) {
+    if (cloudIsDenied(err)) {
+      cloud.mode = 'denied';
+      renderSync();
+      toast('클라우드 문서 권한이 없어 이 기기에만 저장할게요');
+      return;
+    }
+    if (/unavailable|failed-precondition|network-request-failed/i.test(String((err && err.code) || ''))) {
+      cloud.mode = 'offline';
+      renderSync();
+      return;
+    }
+    cloud.mode = 'error';
+    renderSync();
+  }
+
+  function cloudPush() {
+    if (!cloud.user || !cloud.ref || cloud.applying || cloud.mode === 'denied') return Promise.resolve(false);
+    var payload;
+    try {
+      payload = {
+        stateJson: JSON.stringify(collectState()),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAtClient: new Date().toISOString(),
+        clientId: cloud.clientId,
+        app: 'room9rock-studio/1'
+      };
+    } catch (e) { return Promise.resolve(false); }
+    return cloud.ref.set(payload).then(function () {
+      if (cloud.mode !== 'synced') { cloud.mode = 'synced'; renderSync(); }
+      return true;
+    }, function (err) { cloudError(err); return false; });
+  }
+
+  function detachCloud() {
+    if (cloud.unsub) { try { cloud.unsub(); } catch (e) {} }
+    cloud.unsub = null;
+    cloud.ref = null;
+    if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; }
+  }
+
+  function cloudDocRef(uid) {
+    return cloud.db.collection('planners').doc(uid).collection('state').doc('studio');
+  }
+
+  function cloudLoad() {
+    var u = cloud.user;
+    if (!u || !cloud.db) return;
+    var ref = cloudDocRef(u.uid);
+    cloud.ref = ref;
+    cloud.mode = 'connecting';
+    renderSync();
+    ref.get({ source: 'server' }).then(function (snap) {
+      if (!cloud.user || cloud.user.uid !== u.uid) return;
+      var data = snap && snap.exists ? snap.data() : null;
+      var remote = cloudParse(data);
+      var local = collectState();
+      if (!remote) {
+        cloudAttach();
+        cloudPush();
+        cloud.mode = 'synced';
+        renderSync();
+        return;
+      }
+      /* 이 기기가 비어 있으면 클라우드 기록을 그대로 받고, 양쪽에 기록이 있으면 합친다 */
+      var wasEmpty = stateIsEmpty(local);
+      var merged = mergeState(local, remote);
+      applyState(merged.state);
+      cloudAttach();
+      cloud.mode = 'synced';
+      renderSync();
+      if (merged.gained && !wasEmpty) toast('다른 기기의 기록과 맞췄어요');
+      else if (merged.gained && wasEmpty) toast('클라우드에 있던 기록을 불러왔어요');
+      if (merged.dirty) cloudPush();
+    }, function (err) { cloudError(err); });
+  }
+
+  function cloudAttach() {
+    if (cloud.unsub) { try { cloud.unsub(); } catch (e) {} }
+    cloud.unsub = null;
+    if (!cloud.ref) return;
+    cloud.unsub = cloud.ref.onSnapshot(function (snap) {
+      if (!snap || !snap.exists) return;
+      var d = snap.data() || {};
+      if (d.clientId && d.clientId === cloud.clientId) return;   /* 내가 쓴 것의 메아리는 무시 */
+      var st = cloudParse(d);
+      if (!st) return;
+      var merged = mergeState(collectState(), st);
+      applyState(merged.state);
+      if (!snap.metadata || !snap.metadata.fromCache) { cloud.mode = 'synced'; renderSync(); }
+      if (merged.dirty) cloudPush();
+    }, function (err) { cloudError(err); });
+  }
+
+  /* ---------- 구글 로그인 ---------- */
+  function authMsg(err) {
+    var c = String((err && err.code) || '');
+    if (c === 'auth/popup-closed-by-user') return '로그인 창을 닫았어요';
+    if (c === 'auth/unauthorized-domain') return '이 주소가 Firebase 승인 도메인에 없어요';
+    if (c === 'auth/operation-not-allowed') return '구글 로그인이 아직 켜져 있지 않아요';
+    if (c === 'auth/network-request-failed') return '인터넷 연결을 확인해 주세요';
+    if (c === 'auth/too-many-requests') return '시도가 너무 많았어요. 잠시 뒤 다시 눌러 주세요';
+    if (c === 'auth/internal-error' || c === 'auth/configuration-not-found') return '구글 로그인 설정이 아직 끝나지 않았어요';
+    return '로그인하지 못했어요' + (c ? ' (' + c + ')' : '');
+  }
+
+  function loadFirebase(cb) {
+    if (window.firebase && window.firebase.initializeApp) { cb(true); return; }
+    var i = 0;
+    function next() {
+      if (i >= FB_FILES.length) { cb(true); return; }
+      var el = document.createElement('script');
+      el.src = FB_SDK + FB_FILES[i++];
+      el.async = true;
+      el.crossOrigin = 'anonymous';
+      el.onload = next;
+      el.onerror = function () { cb(false); };
+      document.head.appendChild(el);
+    }
+    next();
+  }
+
+  function cloudBoot() {
+    if (cloud.booted || !syncHttp()) return;
+    cloud.booted = true;
+    loadFirebase(function (ok) {
+      if (!ok || typeof firebase === 'undefined' || !firebase.initializeApp) {
+        cloud.booted = false;
+        renderSync();
+        return;
+      }
+      try {
+        if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+        cloud.auth = firebase.auth();
+        cloud.db = firebase.firestore();
+      } catch (e) {
+        cloud.booted = false;
+        renderSync();
+        return;
+      }
+      try { cloud.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+      cloud.auth.onAuthStateChanged(cloudAuthChanged);
+      if (cloud.auth.getRedirectResult) {
+        try {
+          cloud.auth.getRedirectResult().then(function (res) {
+            if (res && res.user) cloudAuthChanged(res.user);
+          }, function (err) { if (err && err.code) toast(authMsg(err)); });
+        } catch (e) {}
+      }
+      window.addEventListener('online', function () {
+        if (cloud.user && cloud.mode === 'offline') { cloud.mode = 'synced'; renderSync(); cloudPush(); }
+      });
+      window.addEventListener('offline', function () {
+        if (cloud.user) { cloud.mode = 'offline'; renderSync(); }
+      });
+    });
+  }
+
+  function cloudSignIn() {
+    if (!syncHttp()) { toast('배포된 주소에서 열면 구글 로그인을 쓸 수 있어요'); return; }
+    if (!cloud.auth) {
+      cloudBoot();
+      toast('로그인 기능을 불러오는 중이에요. 잠시 뒤 한 번 더 눌러 주세요');
+      return;
+    }
+    var provider;
+    try {
+      provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+    } catch (e) { toast('지금은 로그인을 시작할 수 없어요'); return; }
+    cloud.mode = 'connecting';
+    renderSync();
+    cloud.auth.signInWithPopup(provider).catch(function (err) {
+      var c = String((err && err.code) || '');
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
+        try { cloud.auth.signInWithRedirect(provider); return; } catch (e) {}
+      }
+      cloud.mode = cloud.user ? 'synced' : 'local';
+      renderSync();
+      toast(authMsg(err));
+    });
+  }
+
+  function cloudSignOut() {
+    if (!cloud.auth) { cloud.user = null; cloud.mode = 'local'; renderSync(); return; }
+    cloud.auth.signOut().then(function () {}, function () {
+      toast('로그아웃하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+    });
+  }
+
+  function cloudAuthChanged(u) {
+    var prev = cloud.user;
+    cloud.user = u || null;
+    if (!cloud.user) {
+      detachCloud();
+      cloud.mode = 'local';
+      renderSync();
+      if (prev && !cloud.quiet) toast('로그아웃했어요. 이 기기의 기록은 그대로 있어요');
+      cloud.quiet = false;
+      return;
+    }
+    if (prev && prev.uid === cloud.user.uid && cloud.ref) { renderSync(); return; }
+    renderSync();
+    cloudLoad();
+  }
+
+  /* ---------- 헤더의 동기화 칩 ---------- */
+  function syncStatus() {
+    if (!cloud.user) {
+      return {
+        label: '로그인', dot: '', title: '구글 로그인',
+        line: '이 브라우저에만 저장하고 있어요. 구글 로그인하면 다른 기기와 이어져요.'
+      };
+    }
+    if (cloud.mode === 'connecting') {
+      return { label: '연결 중', dot: 'busy', title: '클라우드 연결 중', line: '클라우드와 연결하는 중이에요…' };
+    }
+    if (cloud.mode === 'synced') {
+      return { label: '동기화됨', dot: 'on', title: '클라우드 동기화됨', line: '이 기기와 클라우드에 함께 저장하고 있어요.' };
+    }
+    if (cloud.mode === 'denied') {
+      return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '클라우드 문서 권한이 없어 이 기기에만 저장하고 있어요.' };
+    }
+    if (cloud.mode === 'offline') {
+      return { label: '오프라인', dot: 'warn', title: '오프라인', line: '연결이 돌아오면 다시 맞출게요. 기록은 이 기기에 저장돼요.' };
+    }
+    return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '클라우드에 저장하지 못했어요. 기록은 이 기기에 저장돼요.' };
+  }
+
+  function renderSync() {
+    if (!syncBtn) return;
+    var s = syncStatus();
+    var html = '<span class="g" aria-hidden="true">G</span><span class="lbl">' + s.label + '</span>';
+    if (cloud.user) html += '<span class="dot' + (s.dot ? ' ' + s.dot : '') + '" aria-hidden="true"></span>';
+    syncBtn.innerHTML = html;
+    syncBtn.title = s.title;
+    syncBtn.classList.toggle('on', !!cloud.user && cloud.mode === 'synced');
+    syncBtn.setAttribute('aria-label', cloud.user ? s.title + ' — 눌러서 동기화 메뉴' : '구글 계정으로 로그인');
+    if (syncEmailEl) syncEmailEl.textContent = cloud.user ? (cloud.user.email || '로그인됨') : '구글 로그인';
+    if (syncLineEl) syncLineEl.textContent = s.line;
+  }
+
+  function openSyncPop() {
+    if (!syncPop) return;
+    syncPop.hidden = false;
+    syncBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeSyncPop() {
+    if (!syncPop) return;
+    syncPop.hidden = true;
+    syncBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (syncBtn) {
+    syncBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (!cloud.user) { cloudSignIn(); return; }
+      if (syncPop && syncPop.hidden) openSyncPop(); else closeSyncPop();
+    });
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest('.sync-wrap')) return;
+      closeSyncPop();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && syncPop && !syncPop.hidden) { closeSyncPop(); syncBtn.focus(); }
+    });
+  }
+  if (syncNowBtn) {
+    syncNowBtn.addEventListener('click', function () {
+      closeSyncPop();
+      if (!cloud.user) { cloudSignIn(); return; }
+      cloud.savedAt = new Date().toISOString();
+      cloudPush().then(function (ok) {
+        toast(ok ? '클라우드에 저장했어요' : '지금은 클라우드에 저장하지 못했어요');
+      });
+    });
+  }
+  if (syncOutBtn) {
+    syncOutBtn.addEventListener('click', function () {
+      closeSyncPop();
+      cloudSignOut();
+    });
+  }
+
+  /* 확인용 훅 (테스트에서만 씀) */
+  window.__studio = {
+    cloud: function () {
+      return {
+        mode: cloud.mode,
+        uid: cloud.user ? cloud.user.uid : null,
+        email: cloud.user ? cloud.user.email : null,
+        booted: cloud.booted,
+        ref: cloud.ref ? 'planners/' + (cloud.user ? cloud.user.uid : '') + '/state/studio' : null,
+        savedAt: cloud.savedAt,
+        clientId: cloud.clientId
+      };
+    },
+    state: function () { return collectState(); },
+    push: cloudPush,
+    apply: applyState,
+    merge: mergeState,
+    render: renderSync,
+    signIn: cloudSignIn,
+    signOut: cloudSignOut
+  };
+
   /* ---------- 시작 ---------- */
   paintSeasonChip();
   paintYear();
@@ -2378,6 +2993,15 @@ h1,h2,p{margin:0}
   renderTimer();
   paintWork();
   requestAnimationFrame(fxRefresh);
+
+  /* 구글 로그인 — 배포된 주소에서만. file:// 단독 파일은 지금처럼 혼자(localStorage) 동작 */
+  if (syncHttp() && syncBtn) {
+    syncBtn.hidden = false;
+    renderSync();
+    if (document.readyState === 'complete') cloudBoot();
+    else window.addEventListener('load', cloudBoot);
+    setTimeout(function () { if (!cloud.booted) cloudBoot(); }, 5000);
+  }
 
   setInterval(function () {
     if (lightState === 'auto') paintTone();
