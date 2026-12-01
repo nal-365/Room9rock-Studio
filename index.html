@@ -1786,27 +1786,30 @@ h1,h2,p{margin:0}
   });
 
   /* ---------- 일일 시간표 ---------- */
-  /* 파스텔 4색 — 채움(color)은 칸, 진한 톤(dot)은 범례 점·브러시 테두리
-     작업 노랑 · 공부 분홍 · 휴식 베이지 · 잠 보라 (플래너 타임테이블과 같은 톤) */
+  /* 파스텔 3색 — 채움(color)은 칸, 진한 톤(dot)은 범례 점·브러시 테두리
+     작업 노랑 · 공부 분홍 · 잠 보라 (플래너 타임테이블과 같은 톤).
+     v 는 저장 값 — 없어진 '휴식'이 있던 2번 자리는 비워 둔다(옛 기록이 다른 색으로 바뀌지 않게). */
   var CATS = [
-    { name: '작업', color: '#FBE49B', dot: '#D2AE43' },
-    { name: '공부', color: '#FAC9D6', dot: '#D67F97' },
-    { name: '휴식', color: '#E8D9BF', dot: '#BEA175' },
-    { name: '잠', color: '#CBB9EF', dot: '#8B77C6' }
+    { v: 0, name: '작업', color: '#FBE49B', dot: '#D2AE43' },
+    { v: 1, name: '공부', color: '#FAC9D6', dot: '#D67F97' },
+    { v: 3, name: '잠', color: '#CBB9EF', dot: '#8B77C6' }
   ];
+  function catAt(v) {
+    for (var ci = 0; ci < CATS.length; ci++) if (CATS[ci].v === v) return CATS[ci];
+    return null;
+  }
   var EMPTY = '#FBF8EF';
   var sched = store.get('schedule', null);
   if (!Array.isArray(sched) || sched.length !== 24) {
     sched = [];
     for (var si = 0; si < 24; si++) sched.push(-1);
   } else {
-    sched = sched.map(function (v) {
-      return (v === -1 || v === 0 || v === 1 || v === 2 || v === 3) ? v : -1;
-    });
+    /* 예전 '휴식'(2)이나 모르는 값은 빈칸으로 — 옛 기록이 남아 있어도 그리기가 깨지지 않는다 */
+    sched = sched.map(function (v) { return catAt(Number(v)) ? Number(v) : -1; });
   }
 
   var brush = store.get('brush', 0);
-  if (brush !== -1 && !(brush >= 0 && brush < CATS.length)) brush = 0;
+  if (brush !== -1 && !catAt(brush)) brush = 0;
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var CX = 130, CY = 130, R_OUT = 104, R_IN = 58;
@@ -1869,14 +1872,16 @@ h1,h2,p{margin:0}
   }
 
   function catName(v) {
-    return v >= 0 ? CATS[v].name : '비어 있음';
+    var c = catAt(v);
+    return c ? c.name : '비어 있음';
   }
 
   function paintWedge(i) {
     var v = sched[i];
     var el = wedgeEls[i];
     if (!el) return;
-    el.setAttribute('fill', v >= 0 ? CATS[v].color : EMPTY);
+    var c = catAt(v);
+    el.setAttribute('fill', c ? c.color : EMPTY);
     el.setAttribute('data-cat', v);
     if (wedgeTitles[i]) wedgeTitles[i].textContent = i + '시 · ' + catName(v);
   }
@@ -1905,20 +1910,22 @@ h1,h2,p{margin:0}
   }
 
   function schedCounts() {
-    var c = [0, 0, 0, 0];
-    for (var i = 0; i < 24; i++) if (sched[i] >= 0) c[sched[i]] += 1;
+    var c = {};
+    for (var i = 0; i < 24; i++) if (catAt(sched[i])) c[sched[i]] = (c[sched[i]] || 0) + 1;
     return c;
   }
 
   function paintSchedInfo() {
     var c = schedCounts();
-    var total = c[0] + c[1] + c[2] + c[3];
+    var total = 0;
+    for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) total += c[k];
     if (total) {
       wheelCenter.innerHTML = '<b>' + total + '</b><span>시간 계획</span>';
       var parts = [];
       for (var i = 0; i < CATS.length; i++) {
-        if (!c[i]) continue;
-        parts.push('<span class="lg"><i style="background:' + CATS[i].dot + '"></i>' + CATS[i].name + ' <b>' + c[i] + '시간</b></span>');
+        var n = c[CATS[i].v] || 0;
+        if (!n) continue;
+        parts.push('<span class="lg"><i style="background:' + CATS[i].dot + '"></i>' + CATS[i].name + ' <b>' + n + '시간</b></span>');
       }
       schedLegend.innerHTML = parts.join('');
     } else {
@@ -1931,8 +1938,8 @@ h1,h2,p{margin:0}
   function buildBrushes() {
     var html = '';
     for (var i = 0; i < CATS.length; i++) {
-      html += '<button type="button" class="brush' + (brush === i ? ' is-on' : '') + '" data-brush="' + i + '" ' +
-        'role="radio" aria-checked="' + (brush === i) + '">' +
+      html += '<button type="button" class="brush' + (brush === CATS[i].v ? ' is-on' : '') + '" data-brush="' + CATS[i].v + '" ' +
+        'role="radio" aria-checked="' + (brush === CATS[i].v) + '">' +
         '<span class="sw" style="--c:' + CATS[i].color + ';--c2:' + CATS[i].dot + '"></span>' + CATS[i].name + '</button>';
     }
     html += '<button type="button" class="brush erase' + (brush === -1 ? ' is-on' : '') + '" data-brush="-1" ' +
@@ -2590,13 +2597,14 @@ h1,h2,p{margin:0}
       }
       if (Array.isArray(st.schedule)) {
         var sc = st.schedule.slice(0, 24).map(function (v) {
-          return (v === -1 || v === 0 || v === 1 || v === 2 || v === 3) ? v : -1;
+          var n = Number(v);
+          return catAt(n) ? n : -1;
         });
         while (sc.length < 24) sc.push(-1);
         sched = sc;
         store.set('schedule', sched);
       }
-      if (typeof st.brush === 'number' && (st.brush === -1 || (st.brush >= 0 && st.brush < CATS.length))) {
+      if (typeof st.brush === 'number' && (st.brush === -1 || catAt(st.brush))) {
         brush = st.brush;
         store.set('brush', brush);
       }
