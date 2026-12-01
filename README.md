@@ -238,7 +238,7 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 
 ```bash
 python3 repos/studio-minihompy/build.py
-# → downloads/방구석-작업실.html (약 1.1MB)
+# → downloads/방구석-작업실.html (약 0.75MB)
 ```
 
 `index.html`의 `assets/room-pixel-*.webp` 3개와 타자 소리(`typing-loop.m4a`) 참조를
