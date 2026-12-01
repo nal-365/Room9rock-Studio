@@ -648,10 +648,10 @@ h1,h2,p{margin:0}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- 작업실 소리 — 타자 · 내 파일 · 유튜브 ---------- */
+/* ---------- 작업실 소리 — 타자 · 내 파일(플리) ---------- */
 .b-status{margin-bottom:9px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
 .mixer{display:flex;flex-direction:column;gap:6px}
-.mix-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mix-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .mix-t{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   height:44px;border-radius:10px;
@@ -660,6 +660,9 @@ h1,h2,p{margin:0}
   transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
 }
 .mix-t .ic{font-size:14px;line-height:1;opacity:.72;filter:saturate(.5);transition:opacity .2s ease,filter .2s ease}
+.mix-t .lb{display:inline-flex;align-items:baseline;gap:3px;min-width:0}
+.mix-t .n{font-family:var(--mono);font-size:8px;font-weight:700;font-style:normal;color:#93A588;letter-spacing:0}
+.mix-t.on .n{color:#6C8C5F}
 .mix-t:hover{background:#F7F4E8}
 .mix-t.on{
   border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A;
@@ -669,6 +672,7 @@ h1,h2,p{margin:0}
 .mix-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .mix-state{font-size:10px;color:#9AA08E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mix-vol{display:flex;align-items:center;gap:4px;flex:none}
+.mix-vol input[type="range"]{accent-color:var(--sage-700)}
 .mix-mute{
   width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
   font-size:10.5px;line-height:1;color:#7E856F;
@@ -676,45 +680,54 @@ h1,h2,p{margin:0}
 .mix-mute:hover{background:#F4F1E4}
 .mix-mute.off{color:#BC6A4E}
 
-/* BGM 소스 줄 — 내 파일 이름 / 유튜브 링크 (고른 타일이 있을 때만 한 줄을 차지한다) */
+/* 내 파일 플리 — 타일 아래 곡 목록 + 재생 도구 (내 파일이 켜져 있고 곡이 있을 때만) */
 .b-mixer{position:relative}
-.bgm-line{display:flex;align-items:center;gap:5px;height:22px;min-width:0}
-.bgm-line[hidden]{display:none}
-.bgm-pane{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
-.bgm-pane[hidden]{display:none}
-.bgm-name{font-size:9.5px;color:#6C7A5F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
-.bgm-x{width:18px;height:18px;border-radius:50%;font-size:8.5px;line-height:1;color:#9AA08E;flex:none}
-.bgm-x:hover{background:#F4F1E4;color:#BC6A4E}
-.bgm-go{
-  width:25px;height:22px;border-radius:7px;flex:none;
-  border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A;font-size:9px;font-weight:800;
+.pl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pl[hidden]{display:none}
+.pl-list{
+  list-style:none;margin:0;padding:1px 0;min-width:0;
+  max-height:63px;overflow-y:auto;overscroll-behavior:contain;
+  border:1px dashed var(--dash);border-radius:9px;background:var(--paper);
+  scrollbar-width:thin;scrollbar-color:#D9D3BF transparent;
 }
-.bgm-go:hover{background:#E8F0DE}
-.bgm-line input[type="text"]{
-  flex:1 1 auto;min-width:0;height:22px;padding:0 8px;border-radius:7px;
+.pl-list::-webkit-scrollbar{width:6px}
+.pl-list::-webkit-scrollbar-thumb{background:#D9D3BF;border-radius:99px}
+.pl-list::-webkit-scrollbar-track{background:transparent}
+.pl-row{display:flex;align-items:center;min-width:0;border-bottom:1px dotted #E7E1D0}
+.pl-row:last-child{border-bottom:0}
+.pl-row:hover{background:#F9F6EC}
+.pl-pick{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;
+  height:20px;padding:0 3px 0 6px;
+  font-size:9.5px;color:#6C7A5F;letter-spacing:-.01em;text-align:left;
+}
+.pl-idx{font-family:var(--mono);font-size:8px;color:#B4B9A8;flex:none;min-width:10px;text-align:right}
+.pl-nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-row.on .pl-nm{color:#41503A;font-weight:700}
+.pl-row.on .pl-idx{color:#8FAE8C}
+.pl-eq{display:none;flex:none;align-items:flex-end;gap:1px;width:9px;height:8px}
+.pl-row.play .pl-eq{display:inline-flex}
+.pl-eq i{display:block;width:1.5px;height:4px;border-radius:1px;background:#7C9A6C;animation:eqBar 900ms ease-in-out infinite}
+.pl-eq i:nth-child(2){height:8px;animation-delay:150ms}
+.pl-eq i:nth-child(3){height:6px;animation-delay:300ms;background:#A9C4A4}
+@keyframes eqBar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.pl-del{width:17px;height:17px;border-radius:50%;flex:none;margin-right:2px;font-size:8.5px;line-height:1;color:#A8AE9C}
+.pl-del:hover{background:#F4F1E4;color:#BC6A4E}
+.pl-tools{display:flex;align-items:center;gap:4px;min-width:0}
+.pl-btn{
+  height:21px;min-width:23px;padding:0 5px;border-radius:7px;
   border:1px dashed var(--dash);background:var(--paper);
-  font-size:9.5px;color:#5E6A53;font-family:inherit;
+  font-size:9px;font-weight:700;color:#7E856F;letter-spacing:-.02em;flex:none;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
 }
-.bgm-line input[type="text"]:focus{outline:none;border:1px solid #8FAE8C}
-.bgm-line input[type="text"]::placeholder{color:#B4B9A8}
-
-/* 유튜브 미니 플레이어 — 카드 위에 뜨는 팝오버(레이아웃 영향 없음) */
-.yt-pop{
-  position:absolute;right:0;bottom:calc(100% + 8px);z-index:60;width:236px;padding:8px;
-  border:1px solid var(--dash-2);border-radius:14px;background:#FFFDF6;
-  box-shadow:0 22px 34px -22px rgba(40,52,34,.6);
-}
-.yt-pop[hidden]{display:none}
-.yt-frame{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#16180F}
-.yt-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
-.yt-pop-note{font-size:8.5px;line-height:1.35;color:#8A907E;margin:0;min-width:0;flex:1 1 auto}
-.yt-pop-note b{color:#6C7A5F}
-.yt-link{font-size:9px;font-weight:700;color:#5E7A52;text-decoration:underline;flex:none}
-.yt-close{
-  width:19px;height:19px;border-radius:50%;flex:none;font-size:9px;line-height:1;
-  color:#8A907E;border:1px solid var(--dash);background:var(--paper);
-}
-.yt-close:hover{background:#F4F1E4;color:#BC6A4E}
+.pl-btn:hover{background:#F7F4E8}
+.pl-btn.main{min-width:34px;border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A;font-size:10px}
+.pl-btn.main:hover{background:#E8F0DE}
+.pl-btn.on{border:1px solid #8FAE8C;background:#F1F6EA;color:#41503A}
+.pl-btn.arm{border:1px solid #D9A99A;background:#FBF1ED;color:#BC6A4E}
+.pl-btn.push{margin-left:auto}
+.pl-btn:disabled{opacity:.42;cursor:default}
+.pl-btn:disabled:hover{background:var(--paper)}
 
 /* ---------- 계절 칩 = 계절 효과 켜고 끄기 ---------- */
 .chip.season{cursor:pointer;transition:transform .12s ease,background .18s ease,opacity .18s ease}
@@ -740,7 +753,11 @@ h1,h2,p{margin:0}
   .year-num{font-size:10px}
   .bubble{font-size:9.5px;padding:4px 8px 5px}
   .mix-t{height:38px;font-size:8.5px}
+  .mix-t .n{font-size:7.5px}
   .mix-vol input[type="range"]{width:48px}
+  .pl-list{max-height:63px}
+  .pl-tools{gap:3px}
+  .pl-btn{padding:0 4px;font-size:8.5px}
 }
 @media (min-width:600px){
   body{padding-top:34px;padding-bottom:38px}
@@ -769,7 +786,7 @@ h1,h2,p{margin:0}
   .bubble{max-width:62%;font-size:10.5px;bottom:64%}
   /* 남는 높이는 달력·시간표가 받아내서 빈 공간이 생기지 않게 */
   .b-mixer{display:flex;flex-direction:column;flex:1 1 auto;margin-top:auto;max-height:210px;padding-top:11px}
-  .b-mixer .mixer{flex:1 1 auto;justify-content:center;gap:12px}
+  .b-mixer .mixer{flex:1 1 auto;justify-content:center;gap:6px}
   .b-calendar{display:flex;flex-direction:column;flex:1 1 auto}
   .cal-foot{flex-direction:column;align-items:flex-start;gap:2px}
   .cal-foot .legend-dot{display:none}
@@ -817,12 +834,16 @@ h1,h2,p{margin:0}
   .mix-t{height:40px;font-size:9px}
   .mix-t .ic{font-size:13px}
   .mix-vol input[type="range"]{width:56px}
+  .pl-btn{height:20px;padding:0 4px;font-size:8.5px}
+  .pl-pick{height:19px;font-size:9px}
+  .pl-list{max-height:60px}
   .year-track{width:46px}
 }
 @media (prefers-reduced-motion:reduce){
   .bubble{animation:none}
   .shot{transition:opacity .3s ease}
   .day.just .stamp{animation:none}
+  .pl-eq i{animation:none}
 }
 </style>
 </head>
@@ -929,24 +950,25 @@ h1,h2,p{margin:0}
           </div>
         </div>
 
-        <!-- 작업실 소리 (타자 · 내 파일 · 유튜브) -->
+        <!-- 작업실 소리 (타자 · 내 파일) -->
         <section class="block b-mixer" id="mixer">
           <div class="sec-head">
             <h2>작업실 환경음 믹서</h2>
-            <span class="meta" id="mixMeta">3가지 소리</span>
+            <span class="meta" id="mixMeta">2가지 소리</span>
           </div>
           <div class="mixer">
             <div class="mix-row" id="mixRow" role="group" aria-label="작업실 소리 켜고 끄기"></div>
-            <div class="bgm-line" id="bgmLine" hidden>
-              <div class="bgm-pane" id="paneFile" hidden>
-                <span class="bgm-name" id="fileName">오디오 파일을 골라보세요</span>
-                <button class="bgm-x" id="fileClear" type="button" aria-label="내 파일 끄기">✕</button>
+            <!-- 내 파일 플리 — 내 파일이 켜져 있고 곡이 담겨 있을 때만 -->
+            <div class="pl" id="plPanel" hidden>
+              <ul class="pl-list" id="plList" aria-label="내 파일 플리 곡 목록"></ul>
+              <div class="pl-tools" role="group" aria-label="플리 재생 조작">
+                <button class="pl-btn" id="plPrev" type="button" aria-label="이전 곡">◀</button>
+                <button class="pl-btn main" id="plPlay" type="button" aria-label="재생" aria-pressed="false">▶</button>
+                <button class="pl-btn" id="plNext" type="button" aria-label="다음 곡">▶▶</button>
+                <button class="pl-btn" id="plRepeat" type="button" aria-label="플리 반복" aria-pressed="true">반복</button>
+                <button class="pl-btn push" id="plAdd" type="button" aria-label="곡 추가">＋ 곡</button>
+                <button class="pl-btn" id="plClear" type="button" aria-label="플리 전체 비우기">비우기</button>
               </div>
-              <form class="bgm-pane" id="paneYt" hidden>
-                <input id="ytUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                       placeholder="유튜브 링크를 붙여넣어요" aria-label="유튜브 링크 또는 영상 ID">
-                <button class="bgm-go" id="ytGo" type="submit" aria-label="유튜브 재생">▶</button>
-              </form>
             </div>
             <div class="mix-foot">
               <span class="mix-state" id="mixState">소리를 골라보세요</span>
@@ -956,7 +978,6 @@ h1,h2,p{margin:0}
               </div>
             </div>
           </div>
-          <div class="yt-pop" id="ytPop" hidden></div>
         </section>
       </div>
 
@@ -1032,9 +1053,9 @@ h1,h2,p{margin:0}
 
 <!-- 직접 녹음한 타자 소리 (빌드 때 data URI 로 임베드) -->
 <audio id="typingAudio" src="assets/typing-loop.m4a" loop preload="auto" aria-hidden="true"></audio>
-<!-- 내가 고른 오디오 파일 -->
-<audio id="fileAudio" loop preload="none" aria-hidden="true"></audio>
-<input id="fileInput" type="file" accept="audio/*" hidden aria-label="오디오 파일 고르기">
+<!-- 내 파일 플리 — 고른 곡을 한 번에 하나씩 재생 -->
+<audio id="fileAudio" preload="none" aria-hidden="true"></audio>
+<input id="fileInput" type="file" accept="audio/*" multiple hidden aria-label="오디오 파일 고르기 (여러 곡 한 번에)">
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1061,6 +1082,10 @@ h1,h2,p{margin:0}
     set: function (k, v) {
       try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
       cloudTouch();
+    },
+    /* 이 기기에만 저장 — 클라우드로 보내지 않는다(플리 곡 목록처럼 기기 고유한 것) */
+    setLocal: function (k, v) {
+      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
     }
   };
 
@@ -1143,16 +1168,14 @@ h1,h2,p{margin:0}
   }
 
   /* ---------- 작업실 소리 엔진 ----------
-     타자(직접 녹음한 루프) · 내 파일(오디오 요소) · 유튜브(iframe).
-     유튜브는 소리 경로가 없어 여기서는 켜짐 상태만 들고, 플레이어는 화면 쪽에서 만든다. */
+     타자(직접 녹음한 루프) · 내 파일(플리 오디오 요소). 둘 다 여기서 켜고 끈다. */
   var MIX = (function () {
     var master = 0.8, muted = false;
     var typingEl = $('#typingAudio');
     var fileEl = $('#fileAudio');
     var CH = {
       typing: { on: false, vol: 0.62 },
-      file:   { on: false, vol: 0.75 },
-      yt:     { on: false, vol: 1 }
+      file:   { on: false, vol: 0.75 }
     };
 
     function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -1174,11 +1197,11 @@ h1,h2,p{margin:0}
 
     function setChannel(id, on) {
       var ch = CH[id];
-      if (!ch || !!on === ch.on) return;
+      if (!ch) return;
+      /* 같은 값이어도 한 번 더 재생을 시도한다 — 곡을 바꿀 때(channel 은 이미 켜짐)도 소리가 나야 한다 */
       ch.on = !!on;
       if (id === 'typing') { playEl('typing', typingEl, ch.on); return; }
       if (id === 'file') { playEl('file', fileEl, ch.on); return; }
-      /* yt — iframe 은 화면 쪽에서 다룬다 */
     }
 
     function setVol(id, v) {
@@ -1207,7 +1230,7 @@ h1,h2,p{margin:0}
         fileVol: fileEl ? fileEl.volume : 0,
         master: master,
         muted: muted,
-        on: { typing: CH.typing.on, file: CH.file.on, yt: CH.yt.on }
+        on: { typing: CH.typing.on, file: CH.file.on }
       };
     }
 
@@ -2604,30 +2627,42 @@ h1,h2,p{margin:0}
     toast('오늘 출퇴근 기록을 지웠어요');
   });
 
-  /* ---------- 작업실 소리 UI — 타자 · 내 파일 · 유튜브 ---------- */
+  /* ---------- 작업실 소리 UI — 타자 · 내 파일(플리) ---------- */
   var SOUND_LIST = [
     { id: 'typing', icon: '⌨️', name: '타자' },
-    { id: 'file', icon: '📁', name: '내 파일' },
-    { id: 'yt', icon: '▶️', name: '유튜브' }
+    { id: 'file', icon: '📁', name: '내 파일' }
   ];
+  var mixerEl = $('#mixer');
   var mixRow = $('#mixRow');
   var mixStateEl = $('#mixState');
   var mixMuteBtn = $('#mixMute');
   var mixVolEl = $('#mixVol');
+  var plPanel = $('#plPanel');
+  var plList = $('#plList');
+  var plPlayBtn = $('#plPlay');
+  var plPrevBtn = $('#plPrev');
+  var plNextBtn = $('#plNext');
+  var plRepeatBtn = $('#plRepeat');
+  var plAddBtn = $('#plAdd');
+  var plClearBtn = $('#plClear');
+  var fileInput = $('#fileInput');
+  var fileAudio = $('#fileAudio');
   var mixWant = {};
   var mixPending = false;
+  /* 예전 저장값의 `mix.yt`·`ytid` 는 읽지 않는다 — 남아 있어도 오류 없이 넘어간다 */
   var savedMix = store.get('mix', null) || {};
-
+  var savedFileOn = !!(savedMix.file && savedMix.file.on);
   SOUND_LIST.forEach(function (s) { mixWant[s.id] = !!(savedMix[s.id] && savedMix[s.id].on); });
-  /* 파일·유튜브는 새로 연 화면에서 저절로 이어지지 않는다(파일은 브라우저에 남지 않음) */
+  /* 플리에 곡이 있는지는 IndexedDB 를 읽은 뒤(PL.init) 다시 판단한다 */
   mixWant.file = false;
-  mixWant.yt = false;
-  /* 예전 버전의 로파이 키(mix.lofi · lofitrack)는 읽지 않고 넘긴다 — 저장값에 남아 있어도 오류 없음 */
 
   mixRow.innerHTML = SOUND_LIST.map(function (s) {
+    var n = s.id === 'file' ? '<i class="n" id="fileCount" hidden></i>' : '';
     return '<button type="button" class="mix-t" data-id="' + s.id + '" aria-pressed="false" aria-label="' + s.name + ' 켜기">' +
-      '<span class="ic" aria-hidden="true">' + s.icon + '</span><span>' + s.name + '</span></button>';
+      '<span class="ic" aria-hidden="true">' + s.icon + '</span>' +
+      '<span class="lb">' + s.name + n + '</span></button>';
   }).join('');
+  var fileCountEl = $('#fileCount');
 
   function mixName(id) {
     for (var i = 0; i < SOUND_LIST.length; i++) if (SOUND_LIST[i].id === id) return SOUND_LIST[i].name;
@@ -2645,12 +2680,18 @@ h1,h2,p{margin:0}
     SOUND_LIST.forEach(function (s) { out[s.id] = { on: !!mixWant[s.id] }; });
     store.set('mix', out);
   }
+  function mixLine(id) {
+    if (id !== 'file') return '타자 켜짐';
+    var n = PL ? PL.count() : 0;
+    if (!n) return '내 파일';
+    return '내 파일 ' + n + '곡' + (PL.isPlaying() ? ' 재생 중' : ' 멈춤');
+  }
   function paintMix() {
     var on = SOUND_LIST.filter(function (s) { return mixWant[s.id]; });
     if (!on.length) mixStateEl.textContent = '소리를 골라보세요';
     else if (mixPending) mixStateEl.textContent = '탭하면 이어져요';
-    else if (on.length <= 2) mixStateEl.textContent = on.map(function (s) { return s.name; }).join(' · ') + ' 켜짐';
-    else mixStateEl.textContent = on.length + '가지 소리 켜짐';
+    else if (on.length === 1) mixStateEl.textContent = mixLine(on[0].id);
+    else mixStateEl.textContent = '타자 + 내 파일 켜짐';
     mixStateEl.title = on.length ? on.map(function (s) { return s.name; }).join(', ') : '';
     var m = MIX.isMuted();
     mixMuteBtn.textContent = m ? '🔇' : '🔊';
@@ -2659,175 +2700,470 @@ h1,h2,p{margin:0}
     mixMuteBtn.setAttribute('aria-label', m ? '전체 소리 켜기' : '전체 소리 끄기');
   }
 
-  /* ---- BGM 소스 줄: 내 파일 이름 / 유튜브 링크 (고른 타일이 있을 때만 띄운다) ---- */
-  var bgmLine = $('#bgmLine');
-  var paneFile = $('#paneFile');
-  var paneYt = $('#paneYt');
-  var fileNameEl = $('#fileName');
-  var ytUrlEl = $('#ytUrl');
-  var ytPop = $('#ytPop');
-  var fileInput = $('#fileInput');
-  var fileAudio = $('#fileAudio');
-  var fileUrl = null;
-  var fileName = '';
+  /* ---------- 내 파일 플리 ----------
+     고른 곡은 기기 안(IndexedDB)에 남는다 — 새로고침해도 목록과 순서가 그대로다.
+     곡 하나가 레코드 하나(Blob)이고, 목록·지금 고른 곡·반복 여부는 localStorage(`pl`)에 둔다.
+     IndexedDB 를 못 쓰는 브라우저(사생활 모드 등)에서는 이번 화면에서만 메모리로 재생한다.
+     오디오는 이 기기 밖으로 나가지 않고, 단독 HTML(file://)에서도 그대로 동작한다. */
+  var PL = (function () {
+    var DB_NAME = 'room9rock-studio';
+    var DB_STORE = 'tracks';
+    var MAX = 60;
+    var tracks = [];          /* [{id, name, type, size}] */
+    var recs = {};            /* id → {id, name, type, size, addedAt, blob} */
+    var urls = {};            /* id → objectURL */
+    var cur = '';
+    var repeat = true;
+    var db = null;
+    var dbOff = false;
+    var warned = false;
 
-  function showPane(which) {
-    paneFile.hidden = which !== 'file';
-    paneYt.hidden = which !== 'yt';
-    bgmLine.hidden = !which;
-  }
-  showPane('');
-  /* 내 파일 — 고른 파일을 그대로 루프 재생 */
-  function startFile() {
-    if (!fileName) { fileInput.value = ''; fileInput.click(); return; }
-    MIX.unlock();
-    mixWant.file = true;
-    MIX.set('file', true);
-    paintTile('file'); saveMix(); paintMix();
-  }
-  fileInput.addEventListener('change', function () {
-    var f = fileInput.files && fileInput.files[0];
-    if (!f) return;
-    showPane('file');
-    if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (e) {} }
-    fileUrl = URL.createObjectURL(f);
-    fileName = f.name;
-    fileNameEl.textContent = fileName;
-    fileNameEl.title = fileName + ' · ' + Math.round(f.size / 1024) + 'KB';
-    fileAudio.src = fileUrl;
-    fileAudio.load();
-    startFile();
-    toast('내 파일 「' + fileName + '」 을(를) 켰어요');
-  });
-  $('#fileClear').addEventListener('click', function () {
-    mixWant.file = false;
-    MIX.set('file', false);
-    try { fileAudio.pause(); } catch (e) {}
-    fileAudio.removeAttribute('src');
-    if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (e) {} }
-    fileUrl = null; fileName = '';
-    fileNameEl.textContent = '오디오 파일을 골라보세요';
-    fileNameEl.removeAttribute('title');
-    paintTile('file'); saveMix(); paintMix();
-  });
-
-  /* 유튜브 — 링크·영상 ID 를 받아 카드 위 미니 플레이어로 재생 */
-  var ytId = String(store.get('ytid', '') || '');
-  var YT_RE = /(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/;
-
-  function parseYtId(raw) {
-    var s = String(raw || '').trim();
-    if (!s) return '';
-    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
-    var m = s.match(YT_RE);
-    return m ? m[1] : '';
-  }
-
-  function ytStop() {
-    mixWant.yt = false;
-    MIX.set('yt', false);
-    ytPop.hidden = true;
-    ytPop.innerHTML = '';
-    paintTile('yt'); paintMix();
-  }
-
-  function ytPlay(id) {
-    var pid = String(id || '');
-    if (!pid) return;
-    ytId = pid;
-    store.set('ytid', pid);
-    MIX.unlock();
-    mixWant.yt = true;
-    MIX.set('yt', true);
-    var src = 'https://www.youtube-nocookie.com/embed/' + pid +
-      '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-    ytPop.innerHTML = '';
-    var fr = document.createElement('iframe');
-    fr.className = 'yt-frame';
-    fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
-    fr.setAttribute('allowfullscreen', '');
-    fr.setAttribute('title', '유튜브 배경음악 플레이어');
-    fr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    fr.src = src;
-    ytPop.appendChild(fr);
-    var foot = document.createElement('div');
-    foot.className = 'yt-pop-foot';
-    var note = document.createElement('p');
-    note.className = 'yt-pop-note';
-    note.innerHTML = location.protocol === 'file:'
-      ? '단독 파일에서는 유튜브가 막힐 수 있어요. <b>새 탭</b>으로 열어 보세요.'
-      : '<b>배경음악</b>으로 재생 중';
-    var link = document.createElement('a');
-    link.className = 'yt-link';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.href = 'https://www.youtube.com/watch?v=' + pid;
-    link.textContent = '새 탭';
-    var close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'yt-close';
-    close.setAttribute('aria-label', '유튜브 끄기');
-    close.textContent = '✕';
-    close.addEventListener('click', ytStop);
-    foot.appendChild(note);
-    foot.appendChild(link);
-    foot.appendChild(close);
-    ytPop.appendChild(foot);
-    ytPop.hidden = false;
-    paintTile('yt'); saveMix(); paintMix();
-  }
-
-  function ytFromInput() {
-    var id = parseYtId(ytUrlEl.value);
-    if (!id) {
-      toast('유튜브 링크나 영상 ID 를 확인해 주세요');
-      ytUrlEl.focus();
-      return;
+    function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function meta(r) {
+      return { id: r.id, name: String(r.name || ''), type: String(r.type || ''), size: Number(r.size) || 0 };
     }
-    if (ytUrlEl.value.trim() !== id) ytUrlEl.value = 'https://youtu.be/' + id;
-    ytPlay(id);
-  }
-  $('#paneYt').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    ytFromInput();
-  });
-  paneYt.querySelector('.bgm-go').addEventListener('click', function (ev) { ev.preventDefault(); ytFromInput(); });
-  if (ytId) ytUrlEl.value = 'https://youtu.be/' + ytId;
-  ytUrlEl.addEventListener('change', function () {
-    var id = parseYtId(ytUrlEl.value);
-    if (id) { ytId = id; store.set('ytid', id); }
-  });
+    function idx(id) { for (var i = 0; i < tracks.length; i++) if (tracks[i].id === id) return i; return -1; }
+    function byId(id) { var i = idx(id); return i < 0 ? null : tracks[i]; }
+    function shortName(n) { return String(n || '').replace(/\.[^.\\/]+$/, '') || '노래'; }
+    function isPlaying() { return !!fileAudio && !fileAudio.paused && !fileAudio.ended; }
 
-  /* 타일 클릭 */
+    /* ---- IndexedDB (없으면 메모리로만) ---- */
+    function openDb() {
+      if (db) return Promise.resolve(db);
+      if (dbOff || !window.indexedDB) { dbOff = true; return Promise.resolve(null); }
+      return new Promise(function (res) {
+        var req;
+        try { req = window.indexedDB.open(DB_NAME, 1); } catch (e) { dbOff = true; return res(null); }
+        req.onupgradeneeded = function () {
+          try {
+            if (!req.result.objectStoreNames.contains(DB_STORE)) {
+              req.result.createObjectStore(DB_STORE, { keyPath: 'id' });
+            }
+          } catch (e) {}
+        };
+        req.onsuccess = function () { db = req.result; res(db); };
+        req.onerror = function () { dbOff = true; res(null); };
+        req.onblocked = function () { dbOff = true; res(null); };
+      });
+    }
+    function dbPut(rec) {
+      return openDb().then(function (d) {
+        if (!d) return false;
+        return new Promise(function (res) {
+          try {
+            var t = d.transaction(DB_STORE, 'readwrite');
+            t.objectStore(DB_STORE).put(rec);
+            t.oncomplete = function () { res(true); };
+            t.onerror = function () { res(false); };
+            t.onabort = function () { res(false); };
+          } catch (e) { res(false); }
+        });
+      });
+    }
+    function dbDel(id) {
+      return openDb().then(function (d) {
+        if (!d) return false;
+        return new Promise(function (res) {
+          try {
+            var t = d.transaction(DB_STORE, 'readwrite');
+            t.objectStore(DB_STORE).delete(id);
+            t.oncomplete = function () { res(true); };
+            t.onerror = function () { res(false); };
+            t.onabort = function () { res(false); };
+          } catch (e) { res(false); }
+        });
+      });
+    }
+    function dbClear() {
+      return openDb().then(function (d) {
+        if (!d) return false;
+        return new Promise(function (res) {
+          try {
+            var t = d.transaction(DB_STORE, 'readwrite');
+            t.objectStore(DB_STORE).clear();
+            t.oncomplete = function () { res(true); };
+            t.onerror = function () { res(false); };
+            t.onabort = function () { res(false); };
+          } catch (e) { res(false); }
+        });
+      });
+    }
+    function dbAll() {
+      return openDb().then(function (d) {
+        if (!d) return [];
+        return new Promise(function (res) {
+          try {
+            var t = d.transaction(DB_STORE, 'readonly');
+            var q = t.objectStore(DB_STORE).getAll();
+            q.onsuccess = function () {
+              res((q.result || []).filter(function (r) { return r && r.id && r.blob; }));
+            };
+            q.onerror = function () { res([]); };
+          } catch (e) { res([]); }
+        });
+      });
+    }
+
+    function srcFor(id) {
+      if (urls[id]) return urls[id];
+      var rec = recs[id];
+      if (!rec || !rec.blob) return '';
+      try { urls[id] = URL.createObjectURL(rec.blob); } catch (e) { return ''; }
+      return urls[id];
+    }
+    function drop(id) {
+      delete recs[id];
+      if (urls[id]) { try { URL.revokeObjectURL(urls[id]); } catch (e) {} delete urls[id]; }
+      dbDel(id);
+    }
+    function save() {
+      store.setLocal('pl', {
+        order: tracks.map(function (t) { return t.id; }),
+        cur: cur,
+        repeat: repeat
+      });
+    }
+
+    /* ---- 화면 ---- */
+    function paintRepeat() {
+      plRepeatBtn.classList.toggle('on', repeat);
+      plRepeatBtn.setAttribute('aria-pressed', repeat ? 'true' : 'false');
+      plRepeatBtn.setAttribute('aria-label', repeat ? '플리 반복 켜짐' : '플리 반복 꺼짐');
+      plRepeatBtn.title = repeat ? '플리를 반복해요' : '마지막 곡에서 멈춰요';
+    }
+    function paintTransport() {
+      var playing = isPlaying();
+      var empty = !tracks.length;
+      plPlayBtn.textContent = playing ? '⏸' : '▶';
+      plPlayBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+      plPlayBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      [plPlayBtn, plPrevBtn, plNextBtn, plRepeatBtn, plClearBtn].forEach(function (b) {
+        if (b) b.disabled = empty;
+      });
+    }
+    function render() {
+      var n = tracks.length;
+      if (fileCountEl) {
+        fileCountEl.textContent = n ? n + '곡' : '';
+        fileCountEl.hidden = !n;
+      }
+      var show = !!(n && mixWant.file);
+      plPanel.hidden = !show;
+      mixerEl.classList.toggle('pl-open', show);
+      paintTransport();
+      if (!show) { plList.innerHTML = ''; return; }
+      plList.innerHTML = tracks.map(function (t, i) {
+        var on = t.id === cur;
+        var playing = on && isPlaying();
+        return '<li class="pl-row' + (on ? ' on' : '') + (playing ? ' play' : '') + '">' +
+          '<button class="pl-pick" type="button" data-pick="' + escHtml(t.id) + '"' +
+          ' aria-current="' + (on ? 'true' : 'false') + '" title="' + escHtml(t.name) + '">' +
+            '<span class="pl-idx" aria-hidden="true">' + pad(i + 1) + '</span>' +
+            '<span class="pl-nm">' + escHtml(shortName(t.name)) + '</span>' +
+            '<span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+          '</button>' +
+          '<button class="pl-del" type="button" data-del="' + escHtml(t.id) + '"' +
+          ' aria-label="' + escHtml(shortName(t.name)) + ' 빼기">✕</button>' +
+        '</li>';
+      }).join('');
+    }
+
+    /* ---- 재생 ---- */
+    function play(id) {
+      var t = byId(id);
+      if (!t) return;
+      var src = srcFor(t.id);
+      if (!src) { toast('이 곡을 불러오지 못했어요'); return; }
+      if (cur !== t.id || fileAudio.getAttribute('src') !== src) {
+        cur = t.id;
+        fileAudio.src = src;
+        try { fileAudio.load(); } catch (e) {}
+      }
+      mixWant.file = true;
+      mixPending = false;
+      MIX.unlock();
+      MIX.set('file', true);
+      paintTile('file');
+      saveMix();
+      paintMix();
+      save();
+      render();
+    }
+    function pause() {
+      MIX.set('file', false);
+      paintMix();
+      render();
+    }
+    function togglePlay() {
+      if (!tracks.length) { pick(); return; }
+      if (isPlaying()) pause();
+      else play(cur || tracks[0].id);
+    }
+    function step(delta) {
+      if (!tracks.length) return;
+      var i = idx(cur);
+      if (i < 0) i = 0;
+      play(tracks[(i + delta + tracks.length) % tracks.length].id);
+    }
+    function ended() {
+      if (!tracks.length) return;
+      var i = idx(cur);
+      if (i === tracks.length - 1 && !repeat) {
+        mixWant.file = true;          /* 목록은 그대로 두고 멈춘다 */
+        paintTile('file'); saveMix(); paintMix(); render();
+        toast('플리 마지막 곡까지 다 들었어요');
+        return;
+      }
+      step(1);
+    }
+    function resume() {
+      if (!tracks.length) return;
+      play(cur || tracks[0].id);
+    }
+    function stopAudio() {
+      MIX.set('file', false);
+      try { fileAudio.pause(); } catch (e) {}
+      try { fileAudio.removeAttribute('src'); fileAudio.load(); } catch (e) {}
+    }
+
+    /* ---- 목록 고치기 ---- */
+    function pick() {
+      fileInput.value = '';
+      fileInput.click();
+    }
+    function add(files) {
+      var list = [];
+      for (var i = 0; i < files.length; i++) if (files[i]) list.push(files[i]);
+      if (!list.length) return;
+      if (tracks.length >= MAX) { toast('플리는 ' + MAX + '곡까지 담을 수 있어요'); return; }
+      if (tracks.length + list.length > MAX) {
+        list = list.slice(0, MAX - tracks.length);
+        toast('플리는 ' + MAX + '곡까지라 ' + list.length + '곡만 담았어요');
+      }
+      var first = '';
+      list.forEach(function (f) {
+        var id = uid();
+        var rec = { id: id, name: String(f.name || '노래'), type: String(f.type || ''), size: Number(f.size) || 0,
+                    addedAt: Date.now(), blob: f };
+        recs[id] = rec;
+        tracks.push(meta(rec));
+        if (!first) first = id;
+        dbPut(rec).then(function (ok) {
+          if (!ok && !warned) {
+            warned = true;
+            toast('이 브라우저에 저장하지 못해 이번 화면에서만 재생할게요');
+          }
+        });
+      });
+      var label = list.length === 1 ? '「' + shortName(list[0].name) + '」' : list.length + '곡';
+      if (!cur) cur = first;
+      if (!isPlaying()) play(first);
+      else { save(); render(); paintMix(); paintTile('file'); }
+      toast(label + ' 플리에 담았어요');
+    }
+    function remove(id) {
+      var i = idx(id);
+      if (i < 0) return;
+      var wasCur = cur === id;
+      tracks.splice(i, 1);
+      drop(id);
+      if (wasCur) {
+        if (!tracks.length) {
+          cur = '';
+          mixWant.file = false;
+          stopAudio();
+          paintTile('file');
+          saveMix();
+        } else {
+          var next = tracks[Math.min(i, tracks.length - 1)].id;
+          if (mixWant.file && !fileAudio.paused) play(next);
+          else cur = next;
+        }
+      }
+      save();
+      paintMix();
+      render();
+    }
+    function clearAll() {
+      tracks = [];
+      Object.keys(urls).forEach(function (id) { try { URL.revokeObjectURL(urls[id]); } catch (e) {} });
+      recs = {};
+      urls = {};
+      cur = '';
+      mixWant.file = false;
+      stopAudio();
+      dbClear();
+      paintTile('file');
+      saveMix();
+      save();
+      paintMix();
+      render();
+      toast('플리를 비웠어요');
+    }
+    function toggleRepeat() {
+      repeat = !repeat;
+      paintRepeat();
+      save();
+      toast(repeat ? '플리를 반복해요' : '마지막 곡에서 멈춰요');
+    }
+
+    /* ---- 처음 열 때: IndexedDB → 목록 되살리기 ---- */
+    function init() {
+      var saved = store.get('pl', null) || {};
+      repeat = saved.repeat !== false;
+      paintRepeat();
+      var order = Array.isArray(saved.order) ? saved.order.filter(function (x) { return typeof x === 'string'; }) : [];
+      var wantCur = typeof saved.cur === 'string' ? saved.cur : '';
+      return dbAll().then(function (all) {
+        all.forEach(function (r) { recs[r.id] = r; });
+        var seen = {};
+        order.forEach(function (id) {
+          if (!recs[id] || seen[id]) return;
+          seen[id] = 1;
+          tracks.push(meta(recs[id]));
+        });
+        /* 목록에 없는 레코드 — 저장값이 통째로 사라졌을 때만 되살리고, 그 밖에는 정리한다 */
+        var orphan = all.filter(function (r) { return !seen[r.id]; });
+        if (orphan.length) {
+          if (!order.length && !saved.order) {
+            orphan.sort(function (a, b) { return (a.addedAt || 0) - (b.addedAt || 0); });
+            orphan.forEach(function (r) { if (tracks.length < MAX) tracks.push(meta(r)); });
+          } else {
+            orphan.forEach(function (r) { dbDel(r.id); delete recs[r.id]; });
+          }
+        }
+        tracks = tracks.slice(0, MAX);
+        if (wantCur && idx(wantCur) >= 0) cur = wantCur;
+        else if (tracks.length) cur = tracks[0].id;
+        if (savedFileOn && tracks.length) { mixWant.file = true; mixPending = true; }
+        paintTile('file');
+        paintMix();
+        render();
+      }).catch(function () {
+        paintTile('file');
+        paintMix();
+        render();
+      });
+    }
+
+    function debug() {
+      return {
+        tracks: tracks.map(function (t) { return { id: t.id, name: t.name, size: t.size }; }),
+        cur: cur,
+        curIndex: idx(cur),
+        repeat: repeat,
+        playing: isPlaying(),
+        paused: fileAudio ? fileAudio.paused : true,
+        dur: (fileAudio && fileAudio.duration) || 0,
+        src: String((fileAudio && fileAudio.getAttribute('src')) || '').slice(0, 5),
+        panel: !!(plPanel && !plPanel.hidden),
+        db: dbOff ? 'off' : 'on'
+      };
+    }
+
+    return {
+      init: init,
+      render: render,
+      add: add,
+      pick: pick,
+      play: play,
+      pause: pause,
+      resume: resume,
+      togglePlay: togglePlay,
+      step: step,
+      ended: ended,
+      remove: remove,
+      clearAll: clearAll,
+      toggleRepeat: toggleRepeat,
+      count: function () { return tracks.length; },
+      isPlaying: isPlaying,
+      debug: debug
+    };
+  })();
+
+  /* ---- 타일 · 플리 조작 ---- */
   mixRow.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('.mix-t') : null;
     if (!b) return;
     var id = b.getAttribute('data-id');
     MIX.unlock();
     if (id === 'file') {
-      showPane('file');
-      if (!fileName) { fileInput.value = ''; fileInput.click(); }
-      else { mixWant.file = !mixWant.file; MIX.set('file', mixWant.file); }
-      mixPending = false;
-      paintTile(id); saveMix(); paintMix();
+      if (!PL.count()) { PL.pick(); return; }
+      /* 재생 중이면 타일을 눌러 소리를 끄고, 멈춰 있으면 이어서 재생한다 */
+      if (mixWant.file && PL.isPlaying()) {
+        mixWant.file = false;
+        PL.pause();
+        paintTile('file');
+        saveMix();
+        paintMix();
+        return;
+      }
+      PL.resume();
       return;
     }
-    if (id === 'yt') {
-      showPane('yt');
-      if (mixWant.yt) { ytStop(); return; }
-      if (ytId) { ytPlay(ytId); return; }
-      paintMix();
-      ytUrlEl.focus();
-      toast('유튜브 링크를 붙여넣고 ▶ 를 눌러요');
-      return;
-    }
-    showPane('');
     mixWant[id] = !mixWant[id];
     mixPending = false;
     MIX.set(id, mixWant[id]);
     paintTile(id);
     saveMix();
     paintMix();
+  });
+
+  plList.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var del = t.closest ? t.closest('.pl-del') : null;
+    if (del) { PL.remove(del.getAttribute('data-del')); return; }
+    var pick = t.closest ? t.closest('.pl-pick') : null;
+    if (pick) PL.play(pick.getAttribute('data-pick'));
+  });
+  plPrevBtn.addEventListener('click', function () { PL.step(-1); });
+  plNextBtn.addEventListener('click', function () { PL.step(1); });
+  plPlayBtn.addEventListener('click', function () { PL.togglePlay(); });
+  plAddBtn.addEventListener('click', function () { PL.pick(); });
+  plRepeatBtn.addEventListener('click', function () { PL.toggleRepeat(); });
+
+  /* 비우기 — 한 번 누르면 확인, 같은 버튼을 한 번 더 누르면 비운다 */
+  var clearArm = false, clearTimer = null;
+  function paintClear() {
+    plClearBtn.textContent = clearArm ? '한 번 더' : '비우기';
+    plClearBtn.classList.toggle('arm', clearArm);
+    plClearBtn.setAttribute('aria-label', clearArm ? '한 번 더 누르면 플리를 비워요' : '플리 전체 비우기');
+  }
+  plClearBtn.addEventListener('click', function () {
+    if (!PL.count()) return;
+    if (!clearArm) {
+      clearArm = true;
+      paintClear();
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(function () { clearArm = false; paintClear(); }, 2800);
+      toast('한 번 더 누르면 플리를 비워요');
+      return;
+    }
+    clearArm = false;
+    clearTimeout(clearTimer);
+    paintClear();
+    PL.clearAll();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var files = fileInput.files;
+    if (!files || !files.length) return;
+    PL.add(files);
+    fileInput.value = '';
+  });
+
+  fileAudio.addEventListener('play', function () { PL.render(); paintMix(); });
+  fileAudio.addEventListener('pause', function () { PL.render(); paintMix(); });
+  fileAudio.addEventListener('ended', function () { PL.ended(); });
+  fileAudio.addEventListener('error', function () {
+    if (!fileAudio.getAttribute('src')) return;
+    mixWant.file = false;
+    MIX.set('file', false);
+    paintTile('file');
+    saveMix();
+    paintMix();
+    PL.render();
+    toast('이 곡을 재생할 수 없어요 (형식을 확인해 주세요)');
   });
 
   mixMuteBtn.addEventListener('click', function () {
@@ -2852,21 +3188,22 @@ h1,h2,p{margin:0}
 
   SOUND_LIST.forEach(function (s) { paintTile(s.id); });
   paintMix();
+  paintClear();
+  PL.init();
 
   /* 기기 정책상 소리는 첫 탭 뒤에 시작된다 — 골라둔 소리는 그때 이어서 재생 */
   function resumeMix() {
     if (!mixPending) return false;
     mixPending = false;
     MIX.unlock();
-    ['typing'].forEach(function (id) {
-      if (mixWant[id]) MIX.set(id, true);
-    });
+    if (mixWant.typing) MIX.set('typing', true);
+    if (mixWant.file) PL.resume();
+    paintTile('typing'); paintTile('file');
     paintMix();
     return true;
   }
   (function restoreMix() {
-    var any = mixWant.typing;
-    if (!any) return;
+    if (!mixWant.typing && !mixWant.file) return;
     mixPending = true;
     paintMix();
     window.addEventListener('pointerdown', function resume() {
@@ -2907,7 +3244,7 @@ h1,h2,p{margin:0}
   var FB_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
   var SYNC_KEYS = ['light', 'seasonfx', 'status', 'attendance', 'schedule', 'brush',
                    'mode', 'sessions', 'worklog', 'mix', 'mixmute', 'mixvol',
-                   'ytid', 'sets', 'setpick'];
+                   'sets', 'setpick'];
 
   var cloud = {
     user: null, auth: null, db: null, ref: null, unsub: null,
@@ -2966,7 +3303,7 @@ h1,h2,p{margin:0}
     var older = (newer === remote) ? local : remote;
     var out = {};
     var SINGLE = ['light', 'seasonfx', 'status', 'schedule', 'brush', 'mode', 'sessions', 'mix', 'mixmute', 'mixvol',
-                  'ytid', 'sets', 'setpick'];
+                  'sets', 'setpick'];
 
     for (var i = 0; i < SINGLE.length; i++) {
       var k = SINGLE[i];
@@ -3032,6 +3369,7 @@ h1,h2,p{margin:0}
     paintSeasonChip();
     SOUND_LIST.forEach(function (s) { paintTile(s.id); });
     paintMix();
+    if (PL) PL.render();
     paintSets();
     paintPresets();
     requestAnimationFrame(fxRefresh);
@@ -3092,12 +3430,10 @@ h1,h2,p{margin:0}
         SOUND_LIST.forEach(function (s) { mixWant[s.id] = !!(st.mix[s.id] && st.mix[s.id].on); });
         /* 다른 기기에서 켜둔 소리는 저절로 울리지 않는다 — 다음 탭에 이어서 */
         if (mixWant.typing) mixPending = true;
-        mixWant.file = mixWant.yt = false;
-      }
-      if (typeof st.ytid === 'string' && st.ytid && parseYtId(st.ytid)) {
-        ytId = st.ytid;
-        store.set('ytid', ytId);
-        ytUrlEl.value = 'https://youtu.be/' + ytId;
+        /* 내 파일은 이 기기에 곡이 있을 때만 이어서 재생한다(곡은 기기 안에만 있다) */
+        if (mixWant.file && PL.count()) mixPending = true;
+        else mixWant.file = false;
+        paintTile('file');
       }
       if (Array.isArray(st.sets)) {
         customSets = st.sets.filter(function (x) {
@@ -3474,9 +3810,9 @@ h1,h2,p{margin:0}
                size: charFx ? [charFx.width, charFx.height] : null };
     },
     sounds: function () {
-      return { want: JSON.parse(JSON.stringify(mixWant)), pending: mixPending,
-               ytId: ytId, ytOn: !!mixWant.yt, iframe: !!ytPop.querySelector('iframe') };
+      return { want: JSON.parse(JSON.stringify(mixWant)), pending: mixPending };
     },
+    pl: function () { return PL.debug(); },
     timer: function () {
       return { phase: phase, running: running, remainMs: remainMs, totalMs: totalMs, mode: mode,
                setPick: setPick, sets: JSON.parse(JSON.stringify(customSets)), run: JSON.parse(JSON.stringify(run)) };
