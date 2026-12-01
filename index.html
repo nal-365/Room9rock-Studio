@@ -685,7 +685,7 @@ h1,h2,p{margin:0}
 .pl[hidden]{display:none}
 .pl-list{
   list-style:none;margin:0;padding:1px 0;min-width:0;
-  max-height:63px;overflow-y:auto;overscroll-behavior:contain;
+  max-height:46px;overflow-y:auto;overscroll-behavior:contain;
   border:1px dashed var(--dash);border-radius:9px;background:var(--paper);
   scrollbar-width:thin;scrollbar-color:#D9D3BF transparent;
 }
@@ -712,6 +712,31 @@ h1,h2,p{margin:0}
 @keyframes eqBar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
 .pl-del{width:17px;height:17px;border-radius:50%;flex:none;margin-right:2px;font-size:8.5px;line-height:1;color:#A8AE9C}
 .pl-del:hover{background:#F4F1E4;color:#BC6A4E}
+/* 재생 바 — 지금 위치 / 전체 길이 (내 파일 플리) */
+.pl-seek{display:flex;align-items:center;gap:5px;min-width:0;height:13px}
+.pl-t{
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:0;flex:none;
+  min-width:23px;text-align:right;color:#7E8B70;font-variant-numeric:tabular-nums;
+}
+.pl-t.dur{color:#AEB4A2;text-align:left}
+.pl-range{
+  -webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:100%;
+  height:12px;margin:0;background:transparent;cursor:pointer;
+}
+.pl-range::-webkit-slider-runnable-track{
+  height:3px;border-radius:99px;
+  background:linear-gradient(to right,var(--sage-500) var(--p,0%),#E3DFCE var(--p,0%));
+}
+.pl-range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:9px;height:9px;margin-top:-3px;border-radius:50%;
+  background:var(--sage-700);box-shadow:0 0 0 2px var(--paper);
+  transition:transform .12s ease;
+}
+.pl-range:active::-webkit-slider-thumb{transform:scale(1.15)}
+.pl-range::-moz-range-track{height:3px;border-radius:99px;background:#E3DFCE}
+.pl-range::-moz-range-progress{height:3px;border-radius:99px;background:var(--sage-500)}
+.pl-range::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:var(--sage-700)}
+.pl-range:disabled{cursor:default;opacity:.45}
 .pl-tools{display:flex;align-items:center;gap:4px;min-width:0}
 .pl-btn{
   height:21px;min-width:23px;padding:0 5px;border-radius:7px;
@@ -754,7 +779,7 @@ h1,h2,p{margin:0}
   .mix-t{height:38px;font-size:8.5px}
   .mix-t .n{font-size:7.5px}
   .mix-vol input[type="range"]{width:48px}
-  .pl-list{max-height:63px}
+  .pl-list{max-height:46px}
   .pl-tools{gap:3px}
   .pl-btn{padding:0 4px;font-size:8.5px}
 }
@@ -835,7 +860,7 @@ h1,h2,p{margin:0}
   .mix-vol input[type="range"]{width:56px}
   .pl-btn{height:20px;padding:0 4px;font-size:8.5px}
   .pl-pick{height:19px;font-size:9px}
-  .pl-list{max-height:60px}
+  .pl-list{max-height:43px}
   .year-track{width:46px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -960,6 +985,12 @@ h1,h2,p{margin:0}
             <!-- 내 파일 플리 — 내 파일이 켜져 있고 곡이 담겨 있을 때만 -->
             <div class="pl" id="plPanel" hidden>
               <ul class="pl-list" id="plList" aria-label="내 파일 플리 곡 목록"></ul>
+              <div class="pl-seek">
+                <span class="pl-t" id="plNow">0:00</span>
+                <input class="pl-range" id="plSeek" type="range" min="0" max="1000" step="1" value="0"
+                       aria-label="재생 위치" aria-valuetext="0:00 / 0:00" disabled>
+                <span class="pl-t dur" id="plDur">0:00</span>
+              </div>
               <div class="pl-tools" role="group" aria-label="플리 재생 조작">
                 <button class="pl-btn" id="plPrev" type="button" aria-label="이전 곡">◀</button>
                 <button class="pl-btn main" id="plPlay" type="button" aria-label="재생" aria-pressed="false">▶</button>
@@ -2641,6 +2672,9 @@ h1,h2,p{margin:0}
   var plPrevBtn = $('#plPrev');
   var plNextBtn = $('#plNext');
   var plRepeatBtn = $('#plRepeat');
+  var plSeekEl = $('#plSeek');
+  var plNowEl = $('#plNow');
+  var plDurEl = $('#plDur');
   var plAddBtn = $('#plAdd');
   var plClearBtn = $('#plClear');
   var fileInput = $('#fileInput');
@@ -2715,6 +2749,7 @@ h1,h2,p{margin:0}
     var db = null;
     var dbOff = false;
     var warned = false;
+    var seeking = false;      /* 재생 바를 끄는 동안엔 timeupdate 가 손잡이를 되돌리지 않게 */
 
     function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
     function meta(r) {
@@ -2848,6 +2883,7 @@ h1,h2,p{margin:0}
       var show = !!(n && mixWant.file);
       plPanel.hidden = !show;
       paintTransport();
+      paintTime();
       if (!show) { plList.innerHTML = ''; return; }
       plList.innerHTML = tracks.map(function (t, i) {
         var on = t.id === cur;
@@ -2921,6 +2957,57 @@ h1,h2,p{margin:0}
       MIX.set('file', false);
       try { fileAudio.pause(); } catch (e) {}
       try { fileAudio.removeAttribute('src'); fileAudio.load(); } catch (e) {}
+      paintTime();
+    }
+
+    /* ---- 재생 바 — 지금 위치 / 전체 길이 ---- */
+    function fmtTime(sec) {
+      var n = Number(sec);
+      if (!isFinite(n) || n < 0) n = 0;
+      n = Math.floor(n + 0.0001);
+      var m = Math.floor(n / 60), s = n % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function duration() {
+      var d = fileAudio ? fileAudio.duration : 0;
+      return isFinite(d) && d > 0 ? d : 0;
+    }
+    function paintTime() {
+      var d = duration();
+      var t = d ? Math.min(Math.max(Number(fileAudio.currentTime) || 0, 0), d) : 0;
+      var ratio = d ? t / d : 0;
+      plNowEl.textContent = fmtTime(t);
+      plDurEl.textContent = fmtTime(d);
+      if (!seeking) plSeekEl.value = String(Math.round(ratio * 1000));
+      paintSeekFill(ratio);
+      plSeekEl.disabled = !d;
+      plSeekEl.setAttribute('aria-valuetext', fmtTime(t) + ' / ' + fmtTime(d));
+    }
+    function paintSeekFill(ratio) {
+      plSeekEl.style.setProperty('--p', (Math.min(Math.max(ratio, 0), 1) * 100).toFixed(2) + '%');
+    }
+    function seekTo(ratio) {
+      var d = duration();
+      if (!d) return;
+      var r = Math.min(Math.max(Number(ratio) || 0, 0), 1);
+      try { fileAudio.currentTime = r * d; } catch (e) { return; }
+      plNowEl.textContent = fmtTime(r * d);
+      paintSeekFill(r);
+      plSeekEl.setAttribute('aria-valuetext', fmtTime(r * d) + ' / ' + fmtTime(d));
+    }
+    function bindSeek() {
+      plSeekEl.addEventListener('pointerdown', function () { seeking = true; });
+      plSeekEl.addEventListener('keydown', function () { seeking = true; });
+      plSeekEl.addEventListener('input', function () { seekTo(Number(plSeekEl.value) / 1000); });
+      plSeekEl.addEventListener('change', function () { seeking = false; paintTime(); });
+      window.addEventListener('pointerup', function () {
+        if (!seeking) return;
+        seeking = false;
+        paintTime();
+      });
+      ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked', 'play', 'pause', 'ended', 'emptied']
+        .forEach(function (ev) { fileAudio.addEventListener(ev, paintTime); });
+      paintTime();
     }
 
     /* ---- 목록 고치기 ---- */
@@ -3006,6 +3093,7 @@ h1,h2,p{margin:0}
 
     /* ---- 처음 열 때: IndexedDB → 목록 되살리기 ---- */
     function init() {
+      bindSeek();
       var saved = store.get('pl', null) || {};
       repeat = saved.repeat !== false;
       paintRepeat();
@@ -3054,6 +3142,11 @@ h1,h2,p{margin:0}
         dur: (fileAudio && fileAudio.duration) || 0,
         src: String((fileAudio && fileAudio.getAttribute('src')) || '').slice(0, 5),
         panel: !!(plPanel && !plPanel.hidden),
+        pos: fileAudio ? (Number(fileAudio.currentTime) || 0) : 0,
+        seek: Number(plSeekEl.value) || 0,
+        now: plNowEl.textContent,
+        total: plDurEl.textContent,
+        seekable: !plSeekEl.disabled,
         db: dbOff ? 'off' : 'on'
       };
     }
