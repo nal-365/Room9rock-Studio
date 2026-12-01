@@ -681,7 +681,6 @@ h1,h2,p{margin:0}
 .mix-mute.off{color:#BC6A4E}
 
 /* 내 파일 플리 — 타일 아래 곡 목록 + 재생 도구 (내 파일이 켜져 있고 곡이 있을 때만) */
-.b-mixer{position:relative}
 .pl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pl[hidden]{display:none}
 .pl-list{
@@ -2632,7 +2631,6 @@ h1,h2,p{margin:0}
     { id: 'typing', icon: '⌨️', name: '타자' },
     { id: 'file', icon: '📁', name: '내 파일' }
   ];
-  var mixerEl = $('#mixer');
   var mixRow = $('#mixRow');
   var mixStateEl = $('#mixState');
   var mixMuteBtn = $('#mixMute');
@@ -2849,7 +2847,6 @@ h1,h2,p{margin:0}
       }
       var show = !!(n && mixWant.file);
       plPanel.hidden = !show;
-      mixerEl.classList.toggle('pl-open', show);
       paintTransport();
       if (!show) { plList.innerHTML = ''; return; }
       plList.innerHTML = tracks.map(function (t, i) {
