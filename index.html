@@ -346,17 +346,17 @@ h1,h2,p{margin:0}
   background:var(--paper);margin-bottom:6px;
 }
 .wrow{
-  display:flex;align-items:center;gap:6px;width:100%;height:23px;padding:0 7px;
+  display:flex;align-items:center;gap:6px;width:100%;height:24px;padding:0 8px;
   border-top:1px dashed var(--dash-2);text-align:left;min-width:0;
   transition:background .16s ease;
 }
 .wrow:first-child{border-top:0}
 .wrow:hover{background:#F7F4E8}
-.wrow .wd{flex:none;width:9px;text-align:center;font-size:9.5px;font-weight:700;color:#A2A895;letter-spacing:.02em}
+.wrow .wd{flex:none;width:10px;text-align:center;font-size:10px;font-weight:700;color:#A2A895;letter-spacing:.02em}
 .wrow .badge{
-  flex:none;width:15px;height:15px;border-radius:50%;
+  flex:none;width:16px;height:16px;border-radius:50%;
   display:grid;place-items:center;
-  font-size:8.5px;line-height:1;color:#fff;
+  font-size:9px;line-height:1;color:#fff;
   border:1px dashed #DED8C6;background:transparent;
   transition:background .2s ease,border-color .2s ease;
 }
@@ -366,16 +366,25 @@ h1,h2,p{margin:0}
 }
 .wt{
   flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:3px;
-  font-family:var(--mono);font-size:9.5px;font-variant-numeric:tabular-nums;
+  font-family:var(--mono);font-size:10px;font-variant-numeric:tabular-nums;
   color:#6E7862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .wt b{font-weight:700}
 .wt .ar{color:#BFC4B3}
-.wt .live{font-family:inherit;font-size:9px;font-weight:800;color:#6F8756;letter-spacing:-.01em}
+.wt .live{font-family:inherit;font-size:9.5px;font-weight:800;color:#6F8756;letter-spacing:-.01em}
 .wt.none{color:#C3C8B7}
+/* 근무 시간 — 줄 오른쪽 끝 (8.5H) */
+.wdur{
+  flex:none;margin-left:auto;text-align:right;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  color:#7F8B70;white-space:nowrap;
+}
+.wdur.live{color:#6F8756}
 .wrow.today{background:#F3F8ED}
 .wrow.today .wd{color:#4C6338;font-weight:800}
 .wrow.today .wt,.wrow.today .wt b{color:#41503A}
+.wrow.today .wdur{color:#4E6238}
 .wrow.future{opacity:.6}
 .wrow.just .badge{animation:stampIn .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stampIn{0%{transform:scale(.2) rotate(-18deg);opacity:.2}60%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
@@ -615,10 +624,11 @@ h1,h2,p{margin:0}
 }
 .dow.sun{color:#BF8070}
 .dow.sat{color:#7B93B0}
+/* 날짜 칸은 1:1 정사각형 — 폭이 칸 높이를 정한다 */
 .dcell{
-  position:relative;height:34px;
+  position:relative;aspect-ratio:1/1;height:auto;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:10.5px;color:#5A6353;line-height:1;
+  font-size:11px;color:#5A6353;line-height:1;
   transition:background .14s ease;
 }
 .dcell:hover{background:#F4F8EE}
@@ -780,7 +790,7 @@ h1,h2,p{margin:0}
   .clock{font-size:31px}
   .chip{font-size:10.5px;padding:0 8px}
   .chip.sync{padding:0 7px;gap:4px}
-  .dcell{height:31px}
+  .dcell{font-size:10.5px}
   .year{gap:8px;padding:0 8px 0 8px}
   .year-track{width:42px}
   .year-num{font-size:10px}
@@ -803,9 +813,8 @@ h1,h2,p{margin:0}
   .head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
   .head-row .title{margin:8px 0 9px;font-size:21px}
   .head-row .chips{margin:0}
-  /* 방을 히어로로 — 가운데 열을 넓게, 양옆은 컴팩트하게 */
-  .board{grid-template-columns:minmax(0,21fr) minmax(0,58fr) minmax(0,21fr)}
-  .col-l{display:flex;flex-direction:column;padding-right:15px}
+  /* 방을 히어로로 — 가운데 열을 넓게, 왼쪽(출퇴근·달력)은 글씨가 커도 들어가게 조금 더 */
+  .board{grid-template-columns:minmax(0,24fr) minmax(0,55fr) minmax(0,21fr)}  .col-l{display:flex;flex-direction:column;padding-right:15px}
   .col-c{
     display:flex;flex-direction:column;padding:0 15px;
     border-left:1px dashed var(--dash-2);border-right:1px dashed var(--dash-2);
@@ -814,7 +823,7 @@ h1,h2,p{margin:0}
   .b-room,.b-attend,.b-calendar,.b-timer,.b-schedule,.b-mixer{order:1}
   .b-attend,.b-room,.b-timer{border-top:0;margin-top:0;padding-top:0}
   /* 왼쪽 열 — 출퇴근 기록장 카드와 달력 사이에 숨 쉴 틈을 조금 둔다 */
-  .b-calendar{margin-top:19px;padding-top:15px}
+  .b-calendar{margin-top:15px;padding-top:12px}
   .b-status{margin-bottom:6px}
   .bubble{max-width:62%;font-size:10.5px;bottom:64%}
   /* 남는 높이는 달력·시간표가 받아내서 빈 공간이 생기지 않게 */
@@ -823,9 +832,23 @@ h1,h2,p{margin:0}
   .b-calendar{display:flex;flex-direction:column;flex:1 1 auto}
   .cal-foot{flex-direction:column;align-items:flex-start;gap:2px}
   .cal-foot .legend-dot{display:none}
-  .b-calendar .cal-grid{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)}
-  .b-calendar .dcell{height:auto;min-height:28px}
-  .b-calendar .dow{height:auto;min-height:23px}
+  .cal-head{margin:1px 0 8px}
+  /* 날짜 칸은 정사각형 — 폭이 높이를 정하고, 남는 세로 공간은 위아래로 나눈다 */
+  .b-calendar .cal-grid{flex:none;align-content:start;margin-block:auto}
+  .b-calendar .dow{height:23px;min-height:0}
+  /* 출퇴근 기록장 — 넓어진 왼쪽 열에 맞춰 글씨·간격을 키운다 */
+  .wrow{height:25px;padding:0 9px;gap:7px}
+  .wrow .wd{width:11px;font-size:11px}
+  .wrow .badge{width:17px;height:17px;font-size:9.5px}
+  .wt{font-size:10.5px}
+  .wt .live{font-size:10px}
+  .wdur{font-size:10px}
+  .work-row{gap:6px;margin-bottom:8px}
+  .wk-nav{height:40px}
+  .wk-btn{width:19px;font-size:13px}
+  .wk-label{min-width:54px;padding:0 5px;font-size:9.5px}
+  .work-row .work-btn{font-size:13px;height:40px}
+  .attend-foot{font-size:10.5px;gap:6px}
   .b-timer{display:flex;flex-direction:column}
   .b-timer .timer{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
   .b-schedule{display:flex;flex-direction:column;flex:1 1 auto}
@@ -840,7 +863,7 @@ h1,h2,p{margin:0}
 }
 @media (min-width:768px) and (max-width:959px){
   /* 세로 아이패드는 옆열이 좁아지므로 가운데 열을 조금 양보한다 */
-  .board{grid-template-columns:minmax(0,26fr) minmax(0,48fr) minmax(0,26fr)}
+  .board{grid-template-columns:minmax(0,27fr) minmax(0,47fr) minmax(0,26fr)}
   .card{padding:13px 14px 14px}
   .col-l{padding-right:11px}
   .col-c{padding:0 11px}
@@ -852,21 +875,25 @@ h1,h2,p{margin:0}
   .meta{font-size:9.5px}
   .tiny{font-size:9px}
   .sched-foot{flex-wrap:wrap;gap:4px 8px;padding-top:7px}
-  .attend-foot{font-size:9px;gap:4px}
+  .attend-foot{font-size:9.5px;gap:4px}
   .cal-head{gap:3px;margin-bottom:7px}
   .cal-title{font-size:11.5px;padding:3px 4px}
   .cal-nav{width:23px;height:23px;font-size:14px}
   .wheel-center span{display:none}
   .hour-label{font-size:12px}
   .hour-label:not(.major):not(.now){display:none}
-  .b-calendar .dcell{min-height:27px}
-  .b-calendar .dow{min-height:21px}
-  .wrow{height:21px;padding:0 6px;gap:5px}
-  .wrow .badge{width:14px;height:14px}
-  .wk-label{min-width:42px;font-size:8px}
-  .work-row{gap:4px}
-  .wk-btn{width:15px}
-  .btn.primary{height:35px}
+  .cal-foot{margin-top:auto}
+  .wrow{height:26px;padding:0 7px;gap:5px}
+  .wrow .wd{width:9px;font-size:10px}
+  .wrow .badge{width:15px;height:15px;font-size:9px}
+  .wt{font-size:9.5px}
+  .wt .live{font-size:9.5px}
+  .wdur{font-size:9px}
+  .wk-label{min-width:46px;font-size:8.5px}
+  .work-row{gap:4px;margin-bottom:6px}
+  .wk-nav{height:36px}
+  .wk-btn{width:16px}
+  .btn.primary{height:36px}
   .mix-t{height:40px;font-size:9px}
   .mix-t .ic{font-size:13px}
   .mix-vol input[type="range"]{width:56px}
@@ -874,6 +901,11 @@ h1,h2,p{margin:0}
   .pl-pick{height:19px;font-size:9px}
   .pl-list{max-height:43px}
   .year-track{width:46px}
+}
+@media (min-width:960px){
+  /* 옆 두 칸은 폭이 정해진 레일 — 화면이 넓어지면 남는 폭은 방이 받는다
+     (달력 날짜 칸도 정사각형 크기가 일정해져 6주짜리 달에도 페이지가 넘치지 않는다) */
+  .board{grid-template-columns:221px minmax(0,1fr) 193px}
 }
 @media (prefers-reduced-motion:reduce){
   .bubble{animation:none}
@@ -1786,13 +1818,18 @@ h1,h2,p{margin:0}
       else if (!e.out) times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> ' +
         '<span class="live">근무 중</span></span>';
       else times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> <b>' + e.out + '</b></span>';
+      /* 근무 시간 — 줄 오른쪽 끝. 근무 중인 오늘 줄은 지금까지(1분마다 갱신) */
+      var mins = workMins(e, k, todayK);
+      var dur = mins === null ? '' :
+        '<span class="wdur' + (e && !e.out ? ' live' : '') + '" aria-hidden="true">' + durHours(mins) + '</span>';
       var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[i] + '요일 · ' +
         (has ? '출석' : '미출석') + ' · ' +
-        (!e ? '출퇴근 기록 없음' : e['in'] + ' 출근' + (e.out ? ' ' + e.out + ' 퇴근' : ' 근무 중'));
+        (!e ? '출퇴근 기록 없음' : e['in'] + ' 출근' + (e.out ? ' ' + e.out + ' 퇴근' : ' 근무 중')) +
+        (mins === null ? '' : ' · 근무 ' + durText(mins));
       html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-pressed="' + (has ? 'true' : 'false') +
         '" aria-label="' + label + '">' +
         '<span class="wd" aria-hidden="true">' + DOW[i] + '</span>' +
-        '<span class="badge" aria-hidden="true">' + (has ? '✓' : '') + '</span>' + times + '</button>';
+        '<span class="badge" aria-hidden="true">' + (has ? '✓' : '') + '</span>' + times + dur + '</button>';
     }
     weekEl.innerHTML = html;
 
@@ -2610,6 +2647,20 @@ h1,h2,p{margin:0}
     if (h && m) return h + '시간 ' + m + '분';
     if (h) return h + '시간';
     return m + '분';
+  }
+  /* 줄 오른쪽에 붙는 근무 시간 — 10분 단위 소수 시간 `8.5H` (정확히 8시간이면 `8H`) */
+  function durHours(mins) {
+    if (!(mins > 0)) return '0H';
+    var h = Math.round(mins / 60 * 10) / 10;
+    if (h < 0.1) h = 0.1;          /* 1~2분도 `0H` 가 아니라 `0.1H` */
+    return (h === Math.floor(h) ? String(h) : h.toFixed(1)) + 'H';
+  }
+  /* 그 줄의 근무 시간(분) — 퇴근했으면 in~out, 근무 중인 오늘 줄이면 지금까지 */
+  function workMins(e, k, todayK) {
+    if (!e || !e['in']) return null;
+    if (e.out) return Math.max(0, toMin(e.out) - toMin(e['in']));
+    if (k === todayK) return Math.max(0, toMin(hhmm(now())) - toMin(e['in']));
+    return null;   /* 지난 날 미퇴근 — 언제 끝났는지 알 수 없어 표시하지 않는다 */
   }
   function workEntry(k) {
     for (var i = 0; i < worklog.length; i++) if (worklog[i].date === k) return worklog[i];
