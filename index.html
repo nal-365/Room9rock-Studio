@@ -9,7 +9,7 @@
 <meta name="description" content="방구석 작업실 — 출퇴근 기록장, 뽀모도로 타이머, 메모, 일일 시간표, 미니 달력. 하루의 작업 기록을 담는 작은 방.">
 <meta property="og:title" content="방구석 작업실">
 <meta property="og:description" content="출퇴근 기록장 · 뽀모도로 · 메모 · 일일 시간표 · 미니 달력. 방구석에서 하루를 시작해요.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23A9C4A4'/%3E%3Crect x='4.5' y='4.5' width='23' height='23' rx='6' fill='none' stroke='%23FDFBF4' stroke-dasharray='3 3'/%3E%3Ccircle cx='16' cy='17' r='3.6' fill='%236F8756'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20width=%2232%22%20height=%2232%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%229%22%20fill=%22%238FAE8C%22/%3E%3Cpath%20d=%22M17%2024.6L19.3%2029.2%22%20stroke=%22%236E8A5F%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%3Cg%20fill=%22%23FDFBF4%22%3E%3Ccircle%20cx=%229.9%22%20cy=%229.9%22%20r=%225.7%22/%3E%3Ccircle%20cx=%2222.1%22%20cy=%229.9%22%20r=%225.7%22/%3E%3Ccircle%20cx=%229.9%22%20cy=%2222.1%22%20r=%225.7%22/%3E%3Ccircle%20cx=%2222.1%22%20cy=%2222.1%22%20r=%225.7%22/%3E%3Ccircle%20cx=%2216%22%20cy=%2216%22%20r=%222.7%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* ============================================================
    방구석 작업실
@@ -314,35 +314,70 @@ h1,h2,p{margin:0}
 .tiny{font-size:10px;color:#9AA08E;line-height:1.4}
 .tiny b{color:#6C7A5F;font-weight:700}
 
-/* ---------- 출퇴근 기록장 (한 카드) ---------- */
+/* ---------- 출퇴근 기록장 (한 카드) — 세로형 주간 ---------- */
 .sec-tools{display:flex;align-items:center;gap:3px;flex:none}
+/* 출근 버튼 + 주 이동 `< 이번 주 >` 한 줄 */
+.work-row{display:flex;align-items:center;gap:5px;margin-bottom:7px;min-width:0}
+.work-row .work-btn{flex:1 1 auto;min-width:0}
+.wk-nav{
+  display:flex;align-items:center;flex:none;height:34px;min-width:0;overflow:hidden;
+  border:1px dashed var(--dash);border-radius:9px;background:var(--paper);
+}
+.wk-btn{
+  width:17px;height:100%;flex:none;display:grid;place-items:center;
+  font-size:12px;line-height:1;color:#8A907E;
+  transition:background .16s ease,color .16s ease;
+}
+.wk-btn:hover:not(:disabled){background:#F4F1E4;color:#5C6B4D}
+.wk-btn:disabled{opacity:.28;cursor:default}
+.wk-label{
+  height:100%;flex:none;min-width:46px;padding:0 4px;
+  font-size:8.5px;font-weight:800;color:#5E6A53;letter-spacing:-.03em;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  border-left:1px dashed var(--dash-2);border-right:1px dashed var(--dash-2);
+  transition:background .16s ease,color .16s ease;
+}
+.wk-label:hover{background:#F7F4E8}
+.wk-label.away{background:#F1F6EA;color:#41503A}
+/* 세로 7줄 — 월~일 */
 .week{
-  display:grid;grid-template-columns:repeat(7,1fr);
+  display:flex;flex-direction:column;
   border:1px dashed var(--dash);border-radius:10px;overflow:hidden;
   background:var(--paper);margin-bottom:6px;
 }
-.day{
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:7px 0 8px;border-left:1px dashed var(--dash-2);
+.wrow{
+  display:flex;align-items:center;gap:6px;width:100%;height:23px;padding:0 7px;
+  border-top:1px dashed var(--dash-2);text-align:left;min-width:0;
+  transition:background .16s ease;
 }
-.day:first-child{border-left:0}
-.day .dow{font-size:9.5px;font-weight:600;color:#A2A895;letter-spacing:.02em}
-.day .stamp{
-  width:22px;height:22px;border-radius:50%;
+.wrow:first-child{border-top:0}
+.wrow:hover{background:#F7F4E8}
+.wrow .wd{flex:none;width:9px;text-align:center;font-size:9.5px;font-weight:700;color:#A2A895;letter-spacing:.02em}
+.wrow .badge{
+  flex:none;width:15px;height:15px;border-radius:50%;
   display:grid;place-items:center;
-  font-size:11px;line-height:1;color:#fff;
+  font-size:8.5px;line-height:1;color:#fff;
   border:1px dashed #DED8C6;background:transparent;
   transition:background .2s ease,border-color .2s ease;
 }
-.day.on .stamp{
+.wrow.on .badge{
   background:var(--sage-700);border:1px solid #667E4E;color:#fff;
-  box-shadow:0 2px 4px -2px rgba(52,70,36,.7),inset 0 1px 0 rgba(255,255,255,.25);
+  box-shadow:0 1px 3px -1px rgba(52,70,36,.7),inset 0 1px 0 rgba(255,255,255,.25);
 }
-.day.today{background:#F3F8ED}
-.day.today .dow{color:#4C6338;font-weight:800}
-.day.today .stamp{border-color:#B7C9A8}
-.day.future{opacity:.6}
-.day.just .stamp{animation:stampIn .5s cubic-bezier(.2,1.5,.4,1)}
+.wt{
+  flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:1px;
+  font-family:var(--mono);font-size:9.5px;font-variant-numeric:tabular-nums;
+  color:#6E7862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.wt b{font-weight:700}
+.wt .ar{color:#BFC4B3}
+.wt .live{font-family:inherit;font-size:9px;font-weight:800;color:#6F8756;letter-spacing:-.01em}
+.wt.none{color:#C3C8B7}
+.wrow.today{background:#F3F8ED}
+.wrow.today .wd{color:#4C6338;font-weight:800}
+.wrow.today .wt,.wrow.today .wt b{color:#41503A}
+.wrow.future{opacity:.6}
+.wrow.just .badge{animation:stampIn .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stampIn{0%{transform:scale(.2) rotate(-18deg);opacity:.2}60%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
 
 .btn{
@@ -363,7 +398,7 @@ h1,h2,p{margin:0}
   box-shadow:none;
 }
 .btn.primary .mark{font-size:11px;line-height:1}
-.attend-foot{display:flex;justify-content:center;gap:5px;margin:0 0 8px}
+.attend-foot{display:flex;justify-content:center;gap:5px;margin:0}
 
 /* ---------- 뽀모도로 ---------- */
 .timer{
@@ -489,32 +524,6 @@ h1,h2,p{margin:0}
 }
 .work-reset:hover{background:#F4F1E4;color:#7E856F}
 .work-reset.armed{background:#F7EDE4;color:#BC6A4E}
-.work-line{
-  display:flex;align-items:baseline;justify-content:space-between;gap:6px;
-  margin:9px 1px 0;font-size:10px;color:#8A907E;min-width:0;
-}
-.work-line b{
-  font-family:var(--mono);font-size:10.5px;font-weight:700;color:#4E6238;
-  letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;
-}
-.work-line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.work-line.is-empty{justify-content:center}
-.work-line .live{color:#6F8756;font-weight:700}
-.work-none{font-size:10px;color:#A9AF9C}
-.work-log{
-  list-style:none;margin:7px 0 0;padding:6px 0 0;
-  border-top:1px dashed var(--dash-2);
-  display:flex;flex-direction:column;gap:3px;min-height:16px;
-}
-.work-log li{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  font-size:9.5px;color:#9AA08E;
-}
-.work-log li b{
-  font-weight:700;color:#6E7862;font-variant-numeric:tabular-nums;white-space:nowrap;
-}
-.work-log li.today b{color:#4E6238}
-.work-log[hidden]{display:none}
 .link{
   font-size:10.5px;color:#9AA08E;text-decoration:underline;
   text-decoration-style:dotted;text-underline-offset:3px;
@@ -852,8 +861,11 @@ h1,h2,p{margin:0}
   .hour-label:not(.major):not(.now){display:none}
   .b-calendar .dcell{min-height:27px}
   .b-calendar .dow{min-height:21px}
-  .week .day{padding:6px 0 7px}
-  .week .stamp{width:20px;height:20px}
+  .wrow{height:21px;padding:0 6px;gap:5px}
+  .wrow .badge{width:14px;height:14px}
+  .wk-label{min-width:42px;font-size:8px}
+  .work-row{gap:4px}
+  .wk-btn{width:15px}
   .btn.primary{height:35px}
   .mix-t{height:40px;font-size:9px}
   .mix-t .ic{font-size:13px}
@@ -919,13 +931,18 @@ h1,h2,p{margin:0}
               <button class="work-reset" id="workReset" type="button" aria-label="오늘 출퇴근 기록 지우기" title="오늘 기록 지우기">↺</button>
             </div>
           </div>
-          <div class="week" id="week" aria-label="이번 주 출석"></div>
+          <div class="work-row">
+            <button class="btn primary work-btn" id="workBtn" type="button" aria-label="출근 기록하기">
+              <span class="mark" id="workMark" aria-hidden="true">▶</span><span id="workBtnLabel">출근하기</span>
+            </button>
+            <div class="wk-nav" role="group" aria-label="주 이동">
+              <button class="wk-btn" id="weekPrev" type="button" aria-label="이전 주" title="이전 주">‹</button>
+              <button class="wk-label" id="weekLabel" type="button" aria-label="이번 주" title="이번 주로">이번 주</button>
+              <button class="wk-btn" id="weekNext" type="button" aria-label="다음 주" title="다음 주">›</button>
+            </div>
+          </div>
+          <div class="week" id="week" role="group" aria-label="이번 주 출퇴근 기록"></div>
           <p class="attend-foot tiny"><b id="weekText">이번 주 0일</b><span>·</span><b id="totalText">총 0일</b></p>
-          <button class="btn primary work-btn" id="workBtn" type="button" aria-label="출근 기록하기">
-            <span class="mark" id="workMark" aria-hidden="true">▶</span><span id="workBtnLabel">출근하기</span>
-          </button>
-          <p class="work-line" id="workLine"><span class="work-none">아직 기록이 없어요</span></p>
-          <ul class="work-log" id="workLog" hidden></ul>
         </section>
 
         <!-- 미니 달력 -->
@@ -1713,12 +1730,24 @@ h1,h2,p{margin:0}
   var streakMeta = $('#streakMeta');
   var weekText = $('#weekText');
   var totalText = $('#totalText');
+  var weekPrev = $('#weekPrev');
+  var weekNext = $('#weekNext');
+  var weekLabel = $('#weekLabel');
+  /* 0 = 이번 주, -1 = 지난주, -2 = 두 주 전 … (앞으로는 가지 않는다) */
+  var weekOffset = 0;
 
   function startOfWeek(d) {
     var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0);
     var offset = (monday.getDay() + 6) % 7;
     monday.setDate(monday.getDate() - offset);
     return monday;
+  }
+
+  /* 지금 주에서 offset 주 떨어진 주의 월요일 */
+  function weekStart(offset) {
+    var m = startOfWeek(now());
+    m.setDate(m.getDate() + offset * 7);
+    return m;
   }
 
   function streak() {
@@ -1733,9 +1762,11 @@ h1,h2,p{margin:0}
     return n;
   }
 
+  /* 세로 7줄 — 요일마다 출석 배지 하나 + 그날 출퇴근 시간
+     줄을 누르면 그 날 출석을 켜고 끈다(미니 달력과 바로 맞춰진다). */
   function renderAttendance(justChecked) {
     var todayK = dateKey(now());
-    var monday = startOfWeek(now());
+    var monday = weekStart(weekOffset);
     var html = '';
     var weekCount = 0;
     for (var i = 0; i < 7; i++) {
@@ -1744,24 +1775,64 @@ h1,h2,p{margin:0}
       var k = dateKey(d);
       var has = attSet.has(k);
       if (has) weekCount += 1;
-      var cls = 'day';
+      var e = workEntry(k);
+      var cls = 'wrow';
       if (has) cls += ' on';
       if (k === todayK) cls += ' today';
       if (k > todayK) cls += ' future';
       if (justChecked && k === todayK) cls += ' just';
-      html += '<div class="' + cls + '">' +
-        '<span class="dow">' + DOW[i] + '</span>' +
-        '<span class="stamp">' + (has ? '✓' : '') + '</span>' +
-        '</div>';
+      var times;
+      if (!e) times = '<span class="wt none">—</span>';
+      else if (!e.out) times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> ' +
+        '<span class="live">근무 중</span></span>';
+      else times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> <b>' + e.out + '</b></span>';
+      var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[i] + '요일 · ' +
+        (has ? '출석' : '미출석') + ' · ' +
+        (!e ? '출퇴근 기록 없음' : e['in'] + ' 출근' + (e.out ? ' ' + e.out + ' 퇴근' : ' 근무 중'));
+      html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-pressed="' + (has ? 'true' : 'false') +
+        '" aria-label="' + label + '">' +
+        '<span class="wd" aria-hidden="true">' + DOW[i] + '</span>' +
+        '<span class="badge" aria-hidden="true">' + (has ? '✓' : '') + '</span>' + times + '</button>';
     }
     weekEl.innerHTML = html;
 
     var s = streak();
     streakMeta.innerHTML = '연속 <b>' + s + '</b>일';
-    weekText.textContent = '이번 주 ' + weekCount + '일';
+    weekText.textContent = (weekOffset === 0 ? '이번 주 ' : '그 주 ') + weekCount + '일';
     totalText.textContent = '총 ' + attSet.size + '일';
-    weekEl.setAttribute('aria-label', '이번 주 출석 ' + weekCount + '일 · 연속 ' + s + '일');
+
+    var last = new Date(monday);
+    last.setDate(monday.getDate() + 6);
+    var range = (monday.getMonth() + 1) + '/' + monday.getDate() + '~' +
+      (last.getMonth() + 1) + '/' + last.getDate();
+    weekLabel.textContent = weekOffset === 0 ? '이번 주' : range;
+    weekLabel.classList.toggle('away', weekOffset !== 0);
+    weekLabel.setAttribute('aria-label', weekOffset === 0 ? '이번 주' : range + ' · 누르면 이번 주로');
+    weekNext.disabled = weekOffset >= 0;
+    weekEl.setAttribute('aria-label', (weekOffset === 0 ? '이번 주' : range) + ' 출퇴근 기록 ' + weekCount + '일');
   }
+
+  weekPrev.addEventListener('click', function () {
+    weekOffset -= 1;
+    renderAttendance(false);
+  });
+  weekNext.addEventListener('click', function () {
+    if (weekOffset >= 0) return;
+    weekOffset += 1;
+    renderAttendance(false);
+  });
+  weekLabel.addEventListener('click', function () {
+    if (weekOffset === 0) return;
+    weekOffset = 0;
+    renderAttendance(false);
+    toast('이번 주로 돌아왔어요');
+  });
+  weekEl.addEventListener('click', function (ev) {
+    var row = ev.target.closest ? ev.target.closest('.wrow') : null;
+    if (!row) return;
+    var k = row.getAttribute('data-date');
+    toggleAttendance(k, k !== dateKey(now()));
+  });
 
   function toggleAttendance(k, fromCalendar) {
     var todayK = dateKey(now());
@@ -2529,13 +2600,10 @@ h1,h2,p{margin:0}
   var workBtn = $('#workBtn');
   var workBtnLabel = $('#workBtnLabel');
   var workMark = $('#workMark');
-  var workLine = $('#workLine');
-  var workLogEl = $('#workLog');
   var workReset = $('#workReset');
 
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function toMin(t) { var p = String(t).split(':'); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); }
-  function minsNow() { return now().getHours() * 60 + now().getMinutes(); }
   function durText(mins) {
     if (mins <= 0) return '1분 이내';
     var h = Math.floor(mins / 60), m = mins % 60;
@@ -2552,52 +2620,37 @@ h1,h2,p{margin:0}
     worklog = worklog.slice(-WORK_LIMIT);
     store.set('worklog', worklog);
   }
-  function mdLabel(k) { return Number(k.slice(5, 7)) + '/' + pad(Number(k.slice(8, 10))); }
-
-  /* 출근하면 오늘 출석도 함께 체크 */
+  /* 출근하면 오늘 출석도 함께 체크 (그리기는 paintWork 가 한 번에) */
   function autoAttend() {
     var k = dateKey(now());
     if (attSet.has(k)) return false;
     attSet.add(k);
     store.set('attendance', Array.from(attSet));
-    renderAttendance(true);
-    renderCalendar();
+    weekOffset = 0;   /* 오늘 기록이 보이도록 이번 주로 */
     return true;
   }
 
-  function paintWork() {
+  /* 버튼 문구 + 세로 7줄 — 오늘 줄에 출근·퇴근 시각이 바로 찍힌다 */
+  function paintWork(justChecked) {
     var k = dateKey(now());
     var e = workEntry(k);
-    workLine.classList.toggle('is-empty', !e);
     if (!e) {
-      workLine.innerHTML = '<span class="work-none">아직 기록이 없어요</span>';
       workBtnLabel.textContent = '출근하기';
       workMark.textContent = '▶';
       workBtn.classList.remove('is-out');
       workBtn.setAttribute('aria-label', '출근 기록하기');
     } else if (!e.out) {
-      workLine.innerHTML = '<b>' + e['in'] + ' → 근무 중</b>' +
-        '<span class="live">· ' + durText(minsNow() - toMin(e['in'])) + '</span>';
       workBtnLabel.textContent = '퇴근하기';
       workMark.textContent = '■';
       workBtn.classList.add('is-out');
       workBtn.setAttribute('aria-label', '퇴근 기록하기');
     } else {
-      workLine.innerHTML = '<b>' + e['in'] + ' → ' + e.out + '</b>' +
-        '<span>· ' + durText(toMin(e.out) - toMin(e['in'])) + '</span>';
       workBtnLabel.textContent = '다시 출근';
       workMark.textContent = '▶';
       workBtn.classList.remove('is-out');
       workBtn.setAttribute('aria-label', '다시 출근 기록하기');
     }
-
-    var past = worklog.filter(function (x) { return x.date < k; }).slice(-2).reverse();
-    var html = '';
-    for (var i = 0; i < past.length; i++) {
-      html += '<li><span>' + mdLabel(past[i].date) + '</span><b>' + past[i]['in'] + ' → ' + (past[i].out || '—') + '</b></li>';
-    }
-    workLogEl.innerHTML = html;
-    workLogEl.hidden = !html;
+    renderAttendance(!!justChecked);
   }
 
   function clockIn() {
@@ -2608,7 +2661,8 @@ h1,h2,p{margin:0}
     else { e.out = null; if (!e['in']) e['in'] = t; }
     saveWork();
     var attended = autoAttend();
-    paintWork();
+    paintWork(attended);
+    if (attended) renderCalendar();
     if (again) toast('다시 출근 ' + t + ' · 오늘 기록을 이어서 적어요');
     else toast('출근 ' + t + (attended ? ' · 오늘 출석도 체크했어요 ✓' : ''));
   }
