@@ -23,8 +23,12 @@ assets/
   hand-sunset.png                # 노을손
   hand-night.png                 # 밤손
   typing-loop.m4a                # 직접 녹음한 타자 소리 루프 (9.22초, 모노 AAC 48kbps)
-build.py                         # 방 그림 4장 + 손 4장 + 타자 소리를 base64로 넣어 단독 HTML 생성
+  logo-clover-180.png            # 직접 그린 클로버 로고 (투명 PNG) — apple-touch-icon · 제목 앞 로고
+  logo-clover-512.png            # 같은 로고 512×512 (기준 원본)
+build.py                         # 방 그림 4장 + 손 4장 + 로고 + 타자 소리를 base64로 넣어 단독 HTML 생성
 tools/make_hada_assets.py        # 하다 방 PNG → 방 그림 webp 4장 + 손 스프라이트 4장
+tools/make_logo_icon.py          # 손그림 로고 JPG → 투명 PNG(512·180·64·32·16) + index.html 파비콘 data URI
+tools/make_favicon_preview.py    # 파비콘 미리보기 이미지(16·32·64 · 탭 목업 · 즐겨찾기 줄)
 tools/make_typing_loop.py        # 음성 메모(.m4a) → 9.22초 타자 루프 (앞뒤 무음 컷·정규화·페이드)
 tools/test_minihompy.py          # Playwright(Chromium) 검증 + 미리보기 스크린샷
 tools/test_standalone.py         # 단독 HTML 검증
@@ -65,11 +69,11 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 - **960px 이상**은 비율 대신 **221px · 1fr · 193px** 로 옆 두 칸 폭을 고정한다 —
   화면이 넓어지면 남는 폭은 방이 받는다(1024px에서 방 474px, 1366px에서 566px).
   덕분에 미니 달력 날짜 칸(정사각형) 크기가 일정해져 **6주짜리 달에도 한 화면**을 넘지 않는다.
-- 헤더 왼쪽 제목 `방구석 작업실` 앞에 **네잎클로버**(인라인 SVG, 파비콘과 같은 모양) — 잎은 카드 종이색
-  (그린·하늘 테마 모두 같은 크림 잎), 줄기는 세이지. 글자 크기에 붙어 커지고 작아진다.
+- 헤더 왼쪽 제목 `방구석 작업실` 앞에 **직접 그린 클로버 로고**(`assets/logo-clover-180.png`) — 글자 크기(1.06em)에
+  붙어 커지고 작아지며, 그린·하늘 어느 테마에서도 같은 그림 그대로다.
 - 헤더 오른쪽 칩 줄은 **계절 · 낮밤 · 테마** 세 칩 — 좁은 화면에서는 해(올해 진행) 아래 줄로 내려간다.
-- **파비콘** — 네잎클로버 SVG(세이지 타일 + 크림 네 잎, 32×32 viewBox)를 HTML 안에 data URI로 넣어
-  파일 하나로 열어도 그대로 보인다(따로 받는 요청 0).
+- **파비콘** — 클로버 로고 PNG. 16·32는 HTML 안에 data URI로 넣어 파일 하나로 열어도 그대로 보이고(따로 받는 요청 0),
+  `apple-touch-icon`(180)은 `assets/logo-clover-180.png` 를 쓴다.
 - 방 스테이지는 1024px에서 **474×343px**(그 안의 그림은 4:3 비율로 **455×341px**).
   방 아래 `[작업실]` 캡션은 `TODAY IS..`·`☀️ 낮` 칩과 겹쳐서 없앴다.
 - 아이패드 가로(1024×768)에서 페이지 높이가 768px — 딱 한 화면, 세 열 끝 높이 차 0px.
@@ -311,13 +315,33 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 
 ```bash
 python3 repos/studio-minihompy/build.py
-# → downloads/방구석-작업실.html (약 0.84MB)
+# → downloads/방구석-작업실.html (약 0.88MB)
 ```
 
-`index.html`의 `assets/room-pixel-*.webp` 4장 · `assets/hand-*.png` 4장 · 타자 소리(`typing-loop.m4a`) 참조를
+`index.html`의 `assets/room-pixel-*.webp` 4장 · `assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) ·
+타자 소리(`typing-loop.m4a`) 참조를
 `data:image/webp;base64,…` / `data:image/png;base64,…` / `data:audio/mp4;base64,…`로 바꿔 끼운다.
 처음 열 때 외부 요청이 하나도 없어서 비행기 모드·파일 앱에서도 그대로 열린다
 (플리 곡도 사용자가 고른 기기 안의 파일뿐이라 네트워크를 타지 않는다).
+
+## 로고 · 파비콘
+
+로고는 새날님이 직접 그린 클로버(흰 배경 JPG)에서 만든다.
+
+```bash
+python3 repos/studio-minihompy/tools/make_logo_icon.py <원본.jpg>
+# → downloads/방구석-작업실-로고-투명.png (512) · 파비콘-180/64/32/16.png
+#   + assets/logo-clover-512.png · assets/logo-clover-180.png
+#   + index.html 의 16·32 파비콘 data URI 두 자리
+python3 repos/studio-minihompy/tools/make_favicon_preview.py
+# → downloads/방구석-작업실-파비콘-미리보기.png
+```
+
+1. 가장자리에서 이어지는 흰 배경만 **flood fill** 로 투명하게 지운다(외곽선 안쪽은 건드리지 않는다).
+2. 원본이 작아서(283px) **4배로 키워 마스크를 따고**, 면적 평균(BOX)으로 줄여 테두리 계단을 없앤다.
+3. 납작한 5색(노랑 `#F8ECA2` · 초록 `#D0E5C6` · 하늘 `#D0E4EB` · 갈색 `#806F5F` · 분홍 `#E9BAB2`)으로
+   면을 고르게 해 JPEG 잡음을 걷어낸다.
+4. 정사각형에 **4% 여백**만 남기고 크롭해 512 · 180 · 64 · 32 · 16 으로 저장한다.
 
 ## 검증
 
@@ -370,8 +394,11 @@ python3 repos/studio-minihompy/tools/test_firebase.py
   줄을 눌러 그날 출석 켜고 끄기(달력 점 동기화) / 출근 → 오늘 줄에 `HH:MM → 근무 중` + 출석 자동 체크 /
   퇴근 → 오늘 줄이 `HH:MM → HH:MM` / 새로고침 유지 / 두 번 눌러 지우기 /
   `< 이번 주 >` 로 지난주·그 전 주 넘겨 보기(앞으로는 막힘, 라벨을 누르면 이번 주)
+- 파비콘·제목 로고: 16·32·180 PNG 링크, 32×32 로 읽히고 모서리 투명 · 노란 잎 · 초록 잎 · 하늘색 몸통 ·
+  갈색 테와 가운데 면 · 분홍 다이아몬드까지 확인 / 제목 앞 로고는 정사각형으로 글자 앞에 붙고 그린·하늘 모두 같은 그림 /
+  단독 파일에서는 파비콘·로고도 data URI 로 들어가 따로 받지 않음
 - 미리보기: `downloads/studio-minihompy-preview.png`(아이패드 가로 1024 전체 페이지),
-  `downloads/studio-minihompy-preview-mobile.png`(390)
+  `downloads/studio-minihompy-preview-mobile.png`(390), `downloads/방구석-작업실-파비콘-미리보기.png`(파비콘)
 - 동기화: 로그인 전 클라우드 쓰기 0 / 로그인 → `planners/{uid}/state/studio` 한 문서 / 1초 묶어 저장 /
   다른 기기 기록을 받아 합친 뒤 다시 저장(출석 합집합·출퇴근 보존) / 빈 기기는 덮어쓰지 않음 /
   권한 없음·오프라인에서도 기기 기록 유지 / 콘솔 에러 0
