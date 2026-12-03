@@ -280,14 +280,14 @@ h1,h2,p{margin:0}
   /* 방 그림의 바깥 배경색을 그대로 이어받는 스테이지 카드 — 네 시간대가 부드럽게 바뀐다 */
   border-radius:16px;
   overflow:hidden;
-  background:#fdfaf6;
+  background:#f6f4f0;
   border:1px solid rgba(120,110,95,.12);
   box-shadow:0 16px 30px -26px rgba(48,60,38,.85);
   transition:background .9s ease,border-color .9s ease,box-shadow .9s ease;
 }
-.tone-morning .room{background:#d5d4f4;border-color:rgba(104,100,162,.20)}
-.tone-sunset .room{background:#f9f3ef;border-color:rgba(166,120,98,.16)}
-.tone-night .room{background:#080d2c;border-color:rgba(122,142,224,.24);box-shadow:0 18px 34px -24px rgba(8,13,44,.75)}
+.tone-morning .room{background:#d1d1ec;border-color:rgba(104,100,162,.20)}
+.tone-sunset .room{background:#f2ece9;border-color:rgba(166,120,98,.16)}
+.tone-night .room{background:#0d122e;border-color:rgba(122,142,224,.24);box-shadow:0 18px 34px -24px rgba(8,13,44,.75)}
 /* 그림(1448×1086)과 똑같은 비율의 무대 — 캔버스 좌표가 그림 픽셀과 1:1 로 맞는다 */
 .room-stage{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -1573,8 +1573,8 @@ h1,h2,p{margin:0}
 
   /* ---------- 손 — 펜 쥔 손이 사각사각 ----------
      방 그림(1448×1086)과 똑같은 좌표계에 그리는 캔버스. 방 그림에서 오려 낸 손(윤곽선·펜)을
-     손목을 축으로 조금씩 돌리고 옮겨 그린다. CSS 로 그림과 똑같이 늘어나므로 1024px·390px
-     어디서나 그림 속 같은 자리에 놓인다. */
+     손목을 축으로 아주 조금씩 돌리고 옮겨 그린다. CSS 로 그림과 똑같이 늘어나므로 1024px·390px
+     어디서나 그림 속 같은 자리에 놓인다. 움직임은 일부러 잔잔하게 — 손끝만 살짝, 2.6초에 한 번. */
   var handFx = $('#handFx');
   var handCtx = handFx ? handFx.getContext('2d') : null;
 
@@ -1583,9 +1583,9 @@ h1,h2,p{margin:0}
     box: { x: 688, y: 602, w: 76, h: 52 },
     /* 손목(회전축) — 손 전체가 이 점을 중심으로 조금씩 돌아간다 */
     pivot: { x: 752, y: 616 },
-    amp: { x: 6.4, y: 2.6 },
-    tilt: 0.05,
-    period: 1400,
+    amp: { x: 2.0, y: 1.0 },
+    tilt: 0.02,
+    period: 2600,
     pad: 16
   };
   var HAND_SRC = {
@@ -1632,8 +1632,8 @@ h1,h2,p{margin:0}
     var dx = 0, dy = 0, ang = 0;
     if (!handReduce) {
       var t = (ts / HAND.period) * Math.PI * 2;
-      dx = Math.sin(t) * HAND.amp.x + Math.sin(t * 2) * 0.8;
-      dy = Math.cos(t * 2) * HAND.amp.y;
+      dx = Math.sin(t) * HAND.amp.x + Math.sin(t * 2) * 0.35;
+      dy = Math.sin(t + 1.1) * HAND.amp.y;
       ang = Math.sin(t + Math.PI / 3) * HAND.tilt;
     }
     if (tone !== hand.tone ||
@@ -3995,6 +3995,7 @@ h1,h2,p{margin:0}
     hand: function () {
       return { tone: handTone(), dx: hand.dx, dy: hand.dy, angle: hand.angle,
                paints: hand.paints, ready: hand.ready,
+               amp: { x: HAND.amp.x, y: HAND.amp.y }, tilt: HAND.tilt, period: HAND.period,
                size: handFx ? [handFx.width, handFx.height] : null };
     },
     sounds: function () {
