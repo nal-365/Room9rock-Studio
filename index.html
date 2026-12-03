@@ -443,11 +443,6 @@ h1,h2,p{margin:0}
   position:absolute;inset:0;width:100%;height:100%;
   pointer-events:none;z-index:1;
 }
-/* 하다 몸통·귀 — 손 캔버스보다 아래(먼저) 그려져 펜 쥔 손이 늘 위에 온다 */
-.room-body{
-  position:absolute;inset:0;width:100%;height:100%;
-  pointer-events:none;z-index:1;
-}
 .shot{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;object-position:center;
@@ -1185,7 +1180,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
                 <img class="shot" id="imgNight" src="assets/room-pixel-night.webp" alt="밤의 방구석 작업실, 스탠드 불빛 아래 앉아 있는 하다">
               </div>
               <canvas class="room-fx" id="roomFx" aria-hidden="true"></canvas>
-              <canvas class="room-body" id="bodyFx" width="1448" height="1086" aria-hidden="true"></canvas>
               <canvas class="room-hand" id="handFx" width="1448" height="1086" aria-hidden="true"></canvas>
               <div class="bubble speech-bubble" id="bubble" hidden>오늘도 방구석 작업실 열일 중이에요! ✨</div>
             </div>
@@ -1548,7 +1542,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     timeChip.setAttribute('aria-label', TONE_WORD[t] + ' — 눌러서 다음 시간대로');
     autoChip.hidden = lightState === 'auto';
     if (handCtx && typeof handPaint === 'function') handPaint();
-    if (bodyCtx && typeof bodyPaint === 'function') bodyPaint();
     if (typeof paintStatus === 'function') paintStatus();
   }
 
@@ -1835,158 +1828,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
   handStart();
   document.addEventListener('visibilitychange', function () {
     if (!handReduce && !document.hidden && handCtx && !hand.raf) hand.raf = requestAnimationFrame(handStep);
-  });
-
-  /* ---------- 하다 — 숨쉬기 + 귀 쫑긋 --------------
-     방 그림(1448×1086)과 같은 좌표계의 캔버스. 몸통·머리는 책상에 닿은 허리를 축으로 아주 조금
-     커졌다 작아지며 숨쉬고(3.2초에 한 번, 머리끝 ±2px), 두 귀는 3~5초에 한 번 살짝 쫑긋한다.
-     스프라이트는 방 그림에서 오린 그 픽셀이라 가만히 있을 때는 원본 그림과 같은 그림. */
-  var bodyFx = $('#bodyFx');
-  var bodyCtx = bodyFx ? bodyFx.getContext('2d') : null;
-
-  var BODY = {
-    /* 스프라이트가 오린 자리 — tools/make_hada_assets.py 의 BODY_BOX */
-    box: { x: 676, y: 448, w: 159, h: 216 },
-    /* 숨쉬기 축 = 책상에 닿은 허리 */
-    pivot: { x: 755, y: 662 },
-    breath: 0.012,
-    breathX: 0.004,
-    period: 3200,
-    /* 귀 — 밑동을 축으로 돈다. next(ms) 는 처음 쫑긋할 때까지 */
-    ears: [
-      { key: 'left', box: { x: 680, y: 454, w: 40, h: 40 }, pivot: { x: 702, y: 490 }, max: 0.085, flip: -1, next: 2600 },
-      { key: 'right', box: { x: 769, y: 461, w: 50, h: 50 }, pivot: { x: 795, y: 504 }, max: 0.07, flip: 1, next: 4600 }
-    ],
-    twitch: 620,
-    pad: 24
-  };
-  var BODY_SRC = {
-    morning: 'assets/body-morning.png', day: 'assets/body-day.png',
-    sunset: 'assets/body-sunset.png', night: 'assets/body-night.png'
-  };
-  var EAR_SRC = {
-    left: {
-      morning: 'assets/ear-left-morning.png', day: 'assets/ear-left-day.png',
-      sunset: 'assets/ear-left-sunset.png', night: 'assets/ear-left-night.png'
-    },
-    right: {
-      morning: 'assets/ear-right-morning.png', day: 'assets/ear-right-day.png',
-      sunset: 'assets/ear-right-sunset.png', night: 'assets/ear-right-night.png'
-    }
-  };
-  var bodyImgs = {}, earImgs = { left: {}, right: {} };
-  var body = { tone: '', k: 0, raf: 0, paints: 0, ready: 0, fade: null };
-  BODY.ears.forEach(function (e) { e.angle = 0; e.start = 0; });
-
-  ['morning', 'day', 'sunset', 'night'].forEach(function (t) {
-    var im = new Image();
-    im.onload = function () { body.ready++; bodyPaint(); };
-    im.src = BODY_SRC[t];
-    bodyImgs[t] = im;
-    BODY.ears.forEach(function (e) {
-      var ei = new Image();
-      ei.onload = function () { body.ready++; bodyPaint(); };
-      ei.src = EAR_SRC[e.key][t];
-      earImgs[e.key][t] = ei;
-    });
-  });
-
-  /* 귀 쫑긋 모양 — 확 올라가 잠깐 서 있다가, 부드럽게 내려오며 반대로 아주 조금 튕긴다 */
-  function twitchEnv(p) {
-    if (p < 0.22) return 1 - Math.pow(1 - p / 0.22, 2);
-    if (p < 0.38) return 1;
-    if (p < 0.72) { var q = (p - 0.38) / 0.34; return 1 - q * q * (3 - 2 * q); }
-    var r = (p - 0.72) / 0.28;
-    return -0.12 * Math.sin(Math.PI * r);
-  }
-
-  function bodyDraw(t, alpha) {
-    var b = BODY.box, ctx = bodyCtx;
-    var img = bodyImgs[t];
-    if (!img || !img.complete || !img.naturalWidth) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    var sx = 1 + BODY.breathX * body.k, sy = 1 + BODY.breath * body.k;
-    ctx.translate(BODY.pivot.x, BODY.pivot.y);
-    ctx.scale(sx, sy);
-    ctx.translate(-BODY.pivot.x, -BODY.pivot.y);
-    ctx.drawImage(img, b.x, b.y);
-    for (var i = 0; i < BODY.ears.length; i++) {
-      var e = BODY.ears[i], ei = earImgs[e.key][t];
-      if (!ei || !ei.complete || !ei.naturalWidth) continue;
-      ctx.save();
-      ctx.translate(e.pivot.x, e.pivot.y);
-      ctx.rotate(e.angle);
-      ctx.translate(-e.pivot.x, -e.pivot.y);
-      ctx.drawImage(ei, e.box.x, e.box.y);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  /* 시간대가 바뀔 때 — 방 그림은 0.9초 크로스페이드라 몸통도 같은 시간에 걸쳐 넘긴다 */
-  function bodyFadeP() {
-    if (!body.fade) return 1;
-    var p = (now().getTime() - body.fade.start) / 900;
-    if (p >= 1) { body.fade = null; return 1; }
-    return p < 0 ? 0 : p;
-  }
-
-  function bodyPaint() {
-    if (!bodyCtx) return;
-    var b = BODY.box;
-    bodyCtx.clearRect(b.x - BODY.pad, b.y - BODY.pad, b.w + BODY.pad * 2, b.h + BODY.pad * 2);
-    var t = handTone();
-    if (!body.tone) body.tone = t;
-    else if (t !== body.tone) { body.fade = { from: body.tone, start: now().getTime() }; body.tone = t; }
-    var p = bodyFadeP();
-    if (p < 1) bodyDraw(body.fade.from, 1 - p);
-    bodyDraw(t, p < 1 ? p : 1);
-    body.paints++;
-  }
-
-  function bodyStep(ts) {
-    body.raf = 0;
-    if (!bodyCtx) return;
-    var k = Math.sin((ts / BODY.period) * Math.PI * 2);
-    var changed = Math.abs(k - body.k) > 0.006;
-    body.k = k;
-    for (var i = 0; i < BODY.ears.length; i++) {
-      var e = BODY.ears[i];
-      if (e.start) {
-        var p = (ts - e.start) / BODY.twitch;
-        if (p >= 1) {
-          e.start = 0; e.angle = 0;
-          e.next = ts + 2700 + Math.random() * 2300;
-          changed = true;
-        } else {
-          var a = twitchEnv(p) * e.max * e.flip;
-          if (Math.abs(a - e.angle) > 0.0015) { e.angle = a; changed = true; }
-        }
-      } else if (ts >= e.next) {
-        e.start = ts;
-        /* 한 쪽이 쫑긋하면 다른 쪽은 조금 뒤에 — 동시에 움찔하지 않게 */
-        for (var j = 0; j < BODY.ears.length; j++) {
-          if (j !== i) BODY.ears[j].next = Math.max(BODY.ears[j].next, ts + 1500 + Math.random() * 1500);
-        }
-      }
-    }
-    if (body.fade) changed = true;
-    if (handTone() !== body.tone) changed = true;
-    if (changed) bodyPaint();
-    if (!document.hidden) body.raf = requestAnimationFrame(bodyStep);
-  }
-
-  function bodyStart() {
-    if (!bodyCtx) return;
-    body.tone = handTone();
-    bodyPaint();
-    if (body.raf) cancelAnimationFrame(body.raf);
-    if (!handReduce) body.raf = requestAnimationFrame(bodyStep);
-  }
-  bodyStart();
-  document.addEventListener('visibilitychange', function () {
-    if (!handReduce && !document.hidden && bodyCtx && !body.raf) body.raf = requestAnimationFrame(bodyStep);
   });
 
   /* ---------- 오늘의 상태 ---------- */
@@ -4335,15 +4176,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
                paints: hand.paints, ready: hand.ready,
                amp: { x: HAND.amp.x, y: HAND.amp.y }, tilt: HAND.tilt, period: HAND.period,
                size: handFx ? [handFx.width, handFx.height] : null };
-    },
-    body: function () {
-      return { tone: body.tone, k: body.k, breath: BODY.breath, breathX: BODY.breathX,
-               period: BODY.period, paints: body.paints, ready: body.ready,
-               fade: body.fade ? body.fade.from : null,
-               ears: BODY.ears.map(function (e) {
-                 return { key: e.key, angle: e.angle, max: e.max, twitch: BODY.twitch, start: e.start, next: e.next };
-               }),
-               box: BODY.box, size: bodyFx ? [bodyFx.width, bodyFx.height] : null };
     },
     theme: function () {
       return { name: themeState, attr: document.body.getAttribute('data-theme'),
