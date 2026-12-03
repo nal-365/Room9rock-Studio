@@ -250,7 +250,7 @@ h1,h2,p{margin:0}
 
 /* ---------- 말풍선 (뽀모도로가 돌 때만, 방 안 새날 머리 위) + 방 ---------- */
 .bubble{
-  position:absolute;left:50%;bottom:64.5%;z-index:3;
+  position:absolute;left:50%;bottom:61%;z-index:3;
   transform:translateX(-50%);
   width:max-content;max-width:58%;
   margin:0;padding:5px 11px 6px;
@@ -277,6 +277,21 @@ h1,h2,p{margin:0}
 .room{
   position:relative;
   aspect-ratio:721/522;
+  /* 방 그림의 바깥 배경색을 그대로 이어받는 스테이지 카드 — 네 시간대가 부드럽게 바뀐다 */
+  border-radius:16px;
+  overflow:hidden;
+  background:#fdfaf6;
+  border:1px solid rgba(120,110,95,.12);
+  box-shadow:0 16px 30px -26px rgba(48,60,38,.85);
+  transition:background .9s ease,border-color .9s ease,box-shadow .9s ease;
+}
+.tone-morning .room{background:#d5d4f4;border-color:rgba(104,100,162,.20)}
+.tone-sunset .room{background:#f9f3ef;border-color:rgba(166,120,98,.16)}
+.tone-night .room{background:#080d2c;border-color:rgba(122,142,224,.24);box-shadow:0 18px 34px -24px rgba(8,13,44,.75)}
+/* 그림(1448×1086)과 똑같은 비율의 무대 — 캔버스 좌표가 그림 픽셀과 1:1 로 맞는다 */
+.room-stage{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  height:100%;width:auto;aspect-ratio:1448/1086;
 }
 .room-inner{position:absolute;inset:0}
 /* 계절 날씨 효과 — 방 위에만 떨어지는 입자 (레이아웃 영향 없음) */
@@ -284,8 +299,8 @@ h1,h2,p{margin:0}
   position:absolute;inset:0;width:100%;height:100%;
   pointer-events:none;z-index:2;
 }
-/* 캐릭터 — 눈 깜박임·그리는 손 (721×522 그림 픽셀 좌표에 그대로 그린다) */
-.room-char{
+/* 손 — 펜 쥔 손 스프라이트를 방 그림(1448×1086) 좌표에 그대로 그린다 */
+.room-hand{
   position:absolute;inset:0;width:100%;height:100%;
   pointer-events:none;z-index:1;
 }
@@ -1012,14 +1027,17 @@ h1,h2,p{margin:0}
         <!-- 방 -->
         <div class="block b-room">
           <div class="room" id="room" aria-label="방구석 작업실 그림">
-            <div class="room-inner">
-              <img class="shot on" id="imgDay" src="assets/room-pixel-day.webp" alt="낮의 방구석 작업실, 책상에 앉아 그림을 그리는 새날">
-              <img class="shot" id="imgSunset" src="assets/room-pixel-sunset.webp" alt="노을의 방구석 작업실, 창문으로 주황빛이 드는 새날">
-              <img class="shot" id="imgNight" src="assets/room-pixel-night.webp" alt="밤의 방구석 작업실, 스탠드 불빛 아래 앉아 있는 새날">
+            <div class="room-stage">
+              <div class="room-inner">
+                <img class="shot" id="imgMorning" src="assets/room-pixel-morning.webp" alt="오전의 방구석 작업실, 파랑 햄스터 하다가 연보라 창가에서 그림을 그리는 모습">
+                <img class="shot on" id="imgDay" src="assets/room-pixel-day.webp" alt="낮의 방구석 작업실, 파랑 햄스터 하다가 책상에 앉아 그림을 그리는 모습">
+                <img class="shot" id="imgSunset" src="assets/room-pixel-sunset.webp" alt="노을의 방구석 작업실, 창문으로 주황빛이 드는 하다">
+                <img class="shot" id="imgNight" src="assets/room-pixel-night.webp" alt="밤의 방구석 작업실, 스탠드 불빛 아래 앉아 있는 하다">
+              </div>
+              <canvas class="room-fx" id="roomFx" aria-hidden="true"></canvas>
+              <canvas class="room-hand" id="handFx" width="1448" height="1086" aria-hidden="true"></canvas>
+              <div class="bubble speech-bubble" id="bubble" hidden>오늘도 방구석 작업실 열일 중이에요! ✨</div>
             </div>
-            <canvas class="room-fx" id="roomFx" aria-hidden="true"></canvas>
-            <canvas class="room-char" id="charFx" width="721" height="522" aria-hidden="true"></canvas>
-            <div class="bubble speech-bubble" id="bubble" hidden>오늘도 방구석 작업실 열일 중이에요! ✨</div>
           </div>
         </div>
 
@@ -1343,23 +1361,25 @@ h1,h2,p{margin:0}
   }
 
   var lightState = store.get('light', 'auto');
-  if (['auto', 'day', 'sunset', 'night'].indexOf(lightState) < 0) lightState = 'auto';
+  if (['auto', 'morning', 'day', 'sunset', 'night'].indexOf(lightState) < 0) lightState = 'auto';
 
+  var imgMorning = $('#imgMorning');
   var imgDay = $('#imgDay');
   var imgSunset = $('#imgSunset');
   var imgNight = $('#imgNight');
   var timeChip = $('#timeChip');
   var autoChip = $('#autoChip');
-  var timeChip = $('#timeChip');
 
-  var TONES = ['day', 'sunset', 'night'];
-  var TONE_LABEL = { day: '☀️ 낮', sunset: '🌇 노을', night: '🌙 밤' };
-  var TONE_WORD = { day: '낮', sunset: '노을', night: '밤' };
-  var LAYERS = { day: imgDay, sunset: imgSunset, night: imgNight };
+  var TONES = ['morning', 'day', 'sunset', 'night'];
+  var TONE_LABEL = { morning: '🌅 오전', day: '☀️ 낮', sunset: '🌇 노을', night: '🌙 밤' };
+  var TONE_WORD = { morning: '오전', day: '낮', sunset: '노을', night: '밤' };
+  var LAYERS = { morning: imgMorning, day: imgDay, sunset: imgSunset, night: imgNight };
 
+  /* 05–10 오전 · 10–17 낮 · 17–20 노을 · 그 밖은 밤 */
   function autoTone() {
     var h = now().getHours();
-    if (h >= 7 && h < 17) return 'day';
+    if (h >= 5 && h < 10) return 'morning';
+    if (h >= 10 && h < 17) return 'day';
     if (h >= 17 && h < 20) return 'sunset';
     return 'night';
   }
@@ -1376,6 +1396,7 @@ h1,h2,p{margin:0}
     timeChip.textContent = TONE_LABEL[t];
     timeChip.setAttribute('aria-label', TONE_WORD[t] + ' — 눌러서 다음 시간대로');
     autoChip.hidden = lightState === 'auto';
+    if (handCtx && typeof handPaint === 'function') handPaint();
     if (typeof paintStatus === 'function') paintStatus();
   }
 
@@ -1389,7 +1410,7 @@ h1,h2,p{margin:0}
     lightState = 'auto';
     store.set('light', 'auto');
     paintTone();
-    toast('시간에 맞춰 낮 → 노을 → 밤으로 바뀌어요');
+    toast('시간에 맞춰 오전 → 낮 → 노을 → 밤으로 바뀌어요');
   });
 
   /* ---------- 방 위 날씨 효과 (계절) ---------- */
@@ -1550,120 +1571,90 @@ h1,h2,p{margin:0}
     }
   });
 
-  /* ---------- 캐릭터 — 눈 깜박임 · 그리는 손 ----------
-     방 그림(721×522)과 같은 픽셀 격자에 그리는 캔버스. CSS 로 그림과 똑같이 늘어나므로
-     1024px·390px 어디서나 그림 속 같은 자리에 앉는다. */
-  var charFx = $('#charFx');
-  var charCtx = charFx ? charFx.getContext('2d') : null;
-  if (charCtx) charCtx.imageSmoothingEnabled = false;
+  /* ---------- 손 — 펜 쥔 손이 사각사각 ----------
+     방 그림(1448×1086)과 똑같은 좌표계에 그리는 캔버스. 방 그림에서 오려 낸 손(윤곽선·펜)을
+     손목을 축으로 조금씩 돌리고 옮겨 그린다. CSS 로 그림과 똑같이 늘어나므로 1024px·390px
+     어디서나 그림 속 같은 자리에 놓인다. */
+  var handFx = $('#handFx');
+  var handCtx = handFx ? handFx.getContext('2d') : null;
 
-  var CHAR = {
-    w: 721, h: 522,
-    /* 눈 상자 — 이미지 픽셀 좌표(왼눈 · 오른눈). 한 겹 안쪽만 칠해 눈 테두리는 살린다 */
-    eyes: [{ x: 338, y: 237, w: 9, h: 14 },
-           { x: 357, y: 237, w: 14, h: 14 }],
-    /* 그리는 손 + 스타일러스 — 이 패치를 좌우로 옮혀 손이 움직이게 한다 */
-    hand: { x: 305, y: 259, w: 28, h: 34 },
-    skin: { day: '#F9C18C', sunset: '#FB8E29', night: '#F9B56A' },
-    lash: { day: '#2E1C0D', sunset: '#1A0100', night: '#1B0800' }
+  var HAND = {
+    /* 스프라이트가 오려진 자리 — tools/make_hada_assets.py 의 BOX (방 그림 픽셀 좌표) */
+    box: { x: 688, y: 602, w: 76, h: 52 },
+    /* 손목(회전축) — 손 전체가 이 점을 중심으로 조금씩 돌아간다 */
+    pivot: { x: 752, y: 616 },
+    amp: { x: 6.4, y: 2.6 },
+    tilt: 0.05,
+    period: 1400,
+    pad: 16
   };
-  var HAND_STEPS = [0, 1, 2, 1];
-  var char = { open: true, cover: 0, blinkAt: 0, blinking: false, blinkFrom: 0,
-               dx: 0, step: 0, stepAt: 0, tone: '', raf: 0, paints: 0 };
+  var HAND_SRC = {
+    morning: 'assets/hand-morning.png', day: 'assets/hand-day.png',
+    sunset: 'assets/hand-sunset.png', night: 'assets/hand-night.png'
+  };
+  var handImgs = {};
+  var hand = { tone: '', dx: 0, dy: 0, angle: 0, raf: 0, paints: 0, ready: 0 };
+  var handReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function charTone() {
-    if (imgNight && imgNight.classList.contains('on')) return 'night';
+  Object.keys(HAND_SRC).forEach(function (k) {
+    var im = new Image();
+    im.onload = function () { hand.ready++; handPaint(); };
+    im.src = HAND_SRC[k];
+    handImgs[k] = im;
+  });
+
+  function handTone() {
+    if (imgMorning && imgMorning.classList.contains('on')) return 'morning';
     if (imgSunset && imgSunset.classList.contains('on')) return 'sunset';
+    if (imgNight && imgNight.classList.contains('on')) return 'night';
     return 'day';
   }
-  function charImg(tone) {
-    return tone === 'night' ? imgNight : (tone === 'sunset' ? imgSunset : imgDay);
+
+  function handPaint() {
+    if (!handCtx) return;
+    var b = HAND.box;
+    handCtx.clearRect(b.x - HAND.pad, b.y - HAND.pad, b.w + HAND.pad * 2, b.h + HAND.pad * 2);
+    var img = handImgs[handTone()];
+    if (!img || !img.complete || !img.naturalWidth) return;
+    handCtx.save();
+    handCtx.translate(HAND.pivot.x + hand.dx, HAND.pivot.y + hand.dy);
+    handCtx.rotate(hand.angle);
+    handCtx.translate(-HAND.pivot.x, -HAND.pivot.y);
+    handCtx.drawImage(img, b.x, b.y);
+    handCtx.restore();
+    hand.paints++;
   }
 
-  /* 눈꺼풀 — 위에서부터 덮고(i), 덮은 마지막 줄에 눈꺼풀 선을 굵는다.
-     위·아래 끝 줄은 1px씩 좁혀 눈 모양에 가깝게. */
-  function drawLid(tone, cover) {
-    var skin = CHAR.skin[tone] || CHAR.skin.day;
-    var lash = CHAR.lash[tone] || CHAR.lash.day;
-    for (var e = 0; e < CHAR.eyes.length; e++) {
-      var b = CHAR.eyes[e];
-      var x0 = b.x + 1, x1 = b.x + b.w - 2;      // 눈 테두리 안쪽
-      var y0 = b.y + 1, y1 = b.y + b.h - 2;
-      var rows = Math.max(2, Math.round((y1 - y0 + 1) * cover));
-      charCtx.fillStyle = skin;
-      for (var i = 0; i < rows; i++) {
-        var ins = (i === 0 || i === rows - 1) ? 1 : 0;
-        var a = x0 + ins, bb = x1 - ins;
-        if (bb < a) { a = x0; bb = x1; }
-        charCtx.fillRect(a, y0 + i, bb - a + 1, 1);
-      }
-      var ly = y0 + rows - 1;
-      charCtx.fillStyle = lash;
-      charCtx.fillRect(x0 + 1, ly, Math.max(1, (x1 - 1) - (x0 + 1) + 1), 1);
-      if (cover > 0.9) { /* 감은 눈은 가운데를 1px 더 두껍게 */
-        charCtx.fillRect(x0 + 2, ly - 1, Math.max(1, (x1 - 2) - (x0 + 2) + 1), 1);
-      }
+  function handStep(ts) {
+    hand.raf = 0;
+    if (!handCtx) return;
+    var tone = handTone();
+    var dx = 0, dy = 0, ang = 0;
+    if (!handReduce) {
+      var t = (ts / HAND.period) * Math.PI * 2;
+      dx = Math.sin(t) * HAND.amp.x + Math.sin(t * 2) * 0.8;
+      dy = Math.cos(t * 2) * HAND.amp.y;
+      ang = Math.sin(t + Math.PI / 3) * HAND.tilt;
     }
-  }
-
-  function charPaint() {
-    if (!charCtx) return;
-    charCtx.clearRect(0, 0, CHAR.w, CHAR.h);
-    var tone = charTone();
-    if (char.cover > 0) drawLid(tone, char.cover);
-    var img = charImg(tone);
-    if (char.dx && img) {
-      charCtx.drawImage(img, CHAR.hand.x, CHAR.hand.y, CHAR.hand.w, CHAR.hand.h,
-                        CHAR.hand.x + char.dx, CHAR.hand.y, CHAR.hand.w, CHAR.hand.h);
+    if (tone !== hand.tone ||
+        Math.abs(dx - hand.dx) > 0.02 || Math.abs(dy - hand.dy) > 0.02 ||
+        Math.abs(ang - hand.angle) > 0.0004) {
+      hand.tone = tone; hand.dx = dx; hand.dy = dy; hand.angle = ang;
+      handPaint();
     }
-    char.paints++;
+    if (!document.hidden) hand.raf = requestAnimationFrame(handStep);
   }
 
-  function charStep(ts) {
-    char.raf = 0;
-    if (document.hidden || !charCtx) return;
-    var dirty = false;
-
-    /* 1) 처음엔 3~5초 뒤에 깜박이고, 그 뒤로도 3~5초마다 (반쯤 → 감음 → 뜸) */
-    if (!char.blinkAt) char.blinkAt = ts + 2600 + Math.random() * 1800;
-    if (!char.blinking && ts >= char.blinkAt) { char.blinking = true; char.blinkFrom = ts; }
-    if (char.blinking) {
-      var el = ts - char.blinkFrom;
-      var cover = el < 60 ? 0.55 : (el < 170 ? 1 : 0);
-      if (cover !== char.cover) { char.cover = cover; dirty = true; }
-      if (el >= 170) {
-        char.blinking = false;
-        var gap = reduceMotion ? 6000 + Math.random() * 3000 : 3000 + Math.random() * 2000;
-        char.blinkAt = ts + gap;
-      }
-    }
-
-    /* 2) 손 — 스타일러스가 타블렛 위를 천천히 오간다 (움직임 줄이기 설정이면 그대로) */
-    if (ts - char.stepAt >= 420) {
-      char.stepAt = ts;
-      char.step = (char.step + 1) % HAND_STEPS.length;
-      var dx = reduceMotion ? 0 : HAND_STEPS[char.step];
-      if (dx !== char.dx) { char.dx = dx; dirty = true; }
-    }
-
-    /* 3) 낮·노을·밤이 바뀌면 눈꺼풀 색도 바뀐다 */
-    var tone = charTone();
-    if (tone !== char.tone) { char.tone = tone; dirty = true; }
-
-    if (dirty) charPaint();
-    char.raf = requestAnimationFrame(charStep);
+  function handStart() {
+    if (!handCtx) return;
+    hand.tone = handTone();
+    handPaint();
+    if (hand.raf) cancelAnimationFrame(hand.raf);
+    if (!handReduce) hand.raf = requestAnimationFrame(handStep);
   }
-
-  function charStart() {
-    if (!charCtx) return;
-    char.tone = charTone();
-    charPaint();
-    if (char.raf) cancelAnimationFrame(char.raf);
-    char.raf = requestAnimationFrame(charStep);
-  }
-  charStart();
+  handStart();
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && charCtx && !char.raf) char.raf = requestAnimationFrame(charStep);
+    if (!handReduce && !document.hidden && handCtx && !hand.raf) hand.raf = requestAnimationFrame(handStep);
   });
 
   /* ---------- 오늘의 상태 ---------- */
@@ -1690,6 +1681,7 @@ h1,h2,p{margin:0}
     var t = tone();
     if (t === 'night') return '밤에도 불 켜두고 작업 중이에요 🌙';
     if (t === 'sunset') return '노을 지는 방구석, 오늘 하루도 수고했어요 🌇';
+    if (t === 'morning') return '오전엔 창가 빛 받으며 사각사각 ✏️';
     return '오늘도 방구석 작업실 열일 중이에요! ✨';
   }
 
@@ -3575,7 +3567,7 @@ h1,h2,p{margin:0}
     if (!st || typeof st !== 'object') return;
     cloud.applying = true;
     try {
-      if (st.light === 'auto' || st.light === 'day' || st.light === 'sunset' || st.light === 'night') {
+      if (st.light === 'auto' || st.light === 'morning' || st.light === 'day' || st.light === 'sunset' || st.light === 'night') {
         lightState = st.light;
         store.set('light', lightState);
       }
@@ -4000,9 +3992,10 @@ h1,h2,p{margin:0}
     signIn: cloudSignIn,
     signOut: cloudSignOut,
     mix: function () { return MIX.debug(); },
-    char: function () {
-      return { tone: charTone(), dx: char.dx, cover: char.cover, paints: char.paints,
-               size: charFx ? [charFx.width, charFx.height] : null };
+    hand: function () {
+      return { tone: handTone(), dx: hand.dx, dy: hand.dy, angle: hand.angle,
+               paints: hand.paints, ready: hand.ready,
+               size: handFx ? [handFx.width, handFx.height] : null };
     },
     sounds: function () {
       return { want: JSON.parse(JSON.stringify(mixWant)), pending: mixPending };
