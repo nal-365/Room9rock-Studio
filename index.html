@@ -1143,6 +1143,10 @@ body.gated{overflow:hidden}
   color:var(--faint-3);letter-spacing:.02em;
 }
 .seat-tag.host b{font-weight:800;color:var(--ink-soft)}
+/* 좁은 화면 — 자리 간격(방 폭의 약 10%) 안에 들어가게 이름표를 더 줄인다 */
+@media (max-width:420px){
+  .seat-tag{font-size:7px;padding:0 2px 1px}
+}
 .room-foot{
   margin:7px 2px 0;font-size:9.5px;color:var(--mute-3);line-height:1.4;
 }
