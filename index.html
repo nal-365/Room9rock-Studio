@@ -1148,7 +1148,7 @@ body.gated{overflow:hidden}
   .seat-tag{font-size:7px;padding:0 2px 1px}
 }
 .room-foot{
-  margin:7px 2px 0;font-size:9.5px;color:var(--mute-3);line-height:1.4;
+  margin:7px 2px 2px;font-size:9.5px;color:var(--mute-3);line-height:1.4;
 }
 .room-foot span{margin:0 3px;color:var(--faint-4)}
 
@@ -1210,6 +1210,13 @@ body.gated{overflow:hidden}
 }
 .gate-go:hover{background:#66804F}
 .gate-fine{margin:9px 0 0;font-size:9.5px;color:var(--faint-3);line-height:1.4}
+.gate-login{
+  margin:11px 0 0;padding:0;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:10.5px;font-weight:800;color:var(--sage-700);
+  text-decoration:underline;text-underline-offset:2px;
+}
+.gate-login:hover{color:var(--sage-900)}
+.gate-login[hidden]{display:none}
 
 @media (max-width:767px){
   /* 게스트 페이지는 칩이 셋뿐이라 '로그인' 글자까지 보여 준다 */
@@ -1229,8 +1236,9 @@ body.gated{overflow:hidden}
 </style>
 </head>
 <body>
-<script>/* 저장된 테마 색을 첫 그림 전에 적용 — 새로고침해도 그린↔하늘이 깜빡이지 않는다 */
-try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='sky'){document.body.setAttribute('data-theme','sky');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#B8D6EC');}}catch(e){}</script>
+<script>/* 저장된 테마 색을 첫 그림 전에 적용 — 새로고침해도 그린↔하늘이 깜빡이지 않는다
+   (게스트 기록은 1회용이라 sessionStorage 에서 읽고, 옛 버전이 localStorage 에 남긴 값은 읽기만 한다) */
+try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null?localStorage.getItem('guest_minihompy.v1.theme'):null,t=JSON.parse(tSes!==null?tSes:tOld);if(t==='sky'){document.body.setAttribute('data-theme','sky');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#B8D6EC');}}catch(e){}</script>
 <div class="frame">
   <header class="head">
     <div class="head-row">
@@ -1246,7 +1254,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
           </button>
           <div class="sync-pop" id="loginPop" hidden role="dialog" aria-label="게스트 기록 로그인">
             <b id="loginEmail">기록 유지를 원한다면 로그인하기</b>
-            <p class="sp-line" id="loginLine">지금은 이 브라우저에만 저장돼요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.</p>
+            <p class="sp-line" id="loginLine">지금은 창을 닫으면 지워지는 1회용 기록이에요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.</p>
             <p class="sp-note">게스트 기록은 내 계정의 <code>guests/…</code> 자리에만 저장되고, 호스트의 기록과는 섞이지 않아요.</p>
             <div class="sp-row">
               <button class="sp-btn" id="loginGo" type="button">구글 로그인</button>
@@ -1269,11 +1277,11 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
           <img class="room-fore" src="assets/room-5seat-fore.webp" width="1536" height="1024"
                alt="" aria-hidden="true" draggable="false">
         </div>
-        <p class="room-foot">호스트 자리 하나 · 게스트 자리 네 개 <span>·</span> 내 자리는 이 브라우저에 기억해요</p>
+        <p class="room-foot">호스트 자리 하나 · 게스트 자리 네 개 <span>·</span> 창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인</p>
       </section>
 
       <div class="guest-tools">
-        <!-- 출퇴근 기록장 — 이 브라우저(그리고 로그인하면 내 게스트 자리)에만 -->
+        <!-- 출퇴근 기록장 — 이 창의 1회용 기록(sessionStorage), 로그인하면 내 게스트 자리에도 -->
         <section class="block b-attend" id="attend">
           <div class="sec-head">
             <h2>출퇴근 기록장</h2>
@@ -1376,14 +1384,15 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
   <form class="gate-card" id="gateForm" aria-label="게스트 입장">
     <p class="gate-eyebrow">5인실 · 게스트</p>
     <h2>어떻게 불러 드릴까요?</h2>
-    <p class="gate-sub">닉네임을 정하면 게스트 책상 한 자리에 앉아요. 기록은 이 브라우저에만 저장돼요.</p>
+    <p class="gate-sub">닉네임을 정하면 게스트 책상 한 자리에 앉아요. 기록은 창을 닫으면 지워지는 1회용이에요.</p>
     <div class="gate-pet">
       <img id="gatePet" src="assets/guest/hada-yellow.png" alt="" aria-hidden="true">
       <span id="gateColor">노랑 하다</span>
     </div>
     <input id="gateName" type="text" maxlength="10" autocomplete="off" placeholder="닉네임 (1~10자)" aria-label="닉네임">
     <button class="gate-go" type="submit" id="gateGo">입장하기</button>
-    <p class="gate-fine">처음 정한 캐릭터 색과 자리는 이 브라우저에 기억돼요.</p>
+    <p class="gate-fine">처음 정한 캐릭터 색과 자리는 이 창에 기억해요. 창을 닫으면 함께 지워져요.</p>
+    <button class="gate-login" id="gateLogin" type="button">기록 유지를 원한다면 로그인하기</button>
   </form>
 </div>
 
@@ -1395,8 +1404,10 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
 
   /* 게스트 페이지는 호스트 기록과 완전히 분리한다:
      - 저장 키는 모두 `guest_` 로 시작한다 (호스트의 `minihompy.v1.*` 는 읽지도 쓰지도 않는다)
-     - 클라우드도 내 계정의 `guests/{uid}` 아래에만 쓴다 (호스트의 개인 문서 경로는 건드리지 않는다) */
+     - 클라우드도 내 계정의 `guests/{uid}` 아래에만 쓴다 (호스트의 개인 문서 경로는 건드리지 않는다)
+     - 게스트 기록은 **1회용** — sessionStorage 에만 둬서 새로고침에는 남고 창(탭)을 닫으면 사라진다 */
   var NS = 'guest_minihompy.v1.';
+  var GUEST_PREFIX = 'guest_minihompy.';   /* 정리할 때 쓰는 게스트 키 접두어 (호스트 키와 겹치지 않는다) */
   var $ = function (s) { return document.querySelector(s); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var now = function () { return new Date(); };
@@ -1405,19 +1416,89 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
+  /* 저장 자리 — sessionStorage. 못 쓰는 브라우저(사생활 모드 등)에서는 이 화면 메모리에만 둔다.
+     어느 쪽이든 localStorage 에는 게스트 기록을 남기지 않는다(창을 닫으면 지워져야 하므로). */
+  var sessionArea = (function () {
+    try {
+      var s = window.sessionStorage;
+      s.setItem(NS + 'probe', '1');
+      s.removeItem(NS + 'probe');
+      return s;
+    } catch (e) { return null; }
+  })();
+  var memoryArea = {};
+
+  function listKeys(area) {
+    var out = [];
+    if (!area) return out;
+    try { for (var i = 0; i < area.length; i++) out.push(area.key(i)); } catch (e) {}
+    return out;
+  }
+  function writeKey(k, v) {
+    try {
+      var raw = JSON.stringify(v);
+      if (sessionArea) sessionArea.setItem(NS + k, raw);
+      else memoryArea[k] = raw;
+    } catch (e) {}
+  }
+  /* 옛 버전은 localStorage 에 게스트 기록을 남겼다 — 이 탭으로 한 번 옮겨 오고 localStorage 에서는 지운다.
+     호스트 키(`minihompy.*`·`studio_*`·`room9rock_*` 등)는 접두어가 달라 손대지 않는다. */
+  function adoptLegacyLocal() {
+    var old = [], i;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(GUEST_PREFIX) === 0) old.push(k);
+      }
+      if (!old.length) return;
+      /* 이 탭에 아직 게스트 기록(닉네임)이 없으면 옛 기록을 통째로 받는다 — 방금 배정한 색·자리보다
+         옛 기록이 먼저다. 이미 이 탭에서 놀고 있으면 비어 있는 키만 채운다. */
+      var hasRecord = false;
+      try { hasRecord = !!(sessionArea && sessionArea.getItem(NS + 'nickname') !== null); } catch (e) {}
+      for (i = 0; i < old.length; i++) {
+        var key = old[i], val = null, taken = true;
+        try { val = localStorage.getItem(key); } catch (e) { val = null; }
+        try { taken = !sessionArea || sessionArea.getItem(key) !== null; } catch (e) { taken = true; }
+        if (sessionArea && val !== null && (!hasRecord || !taken)) {
+          try { sessionArea.setItem(key, val); } catch (e) {}
+        }
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  /* 이 창의 게스트 기록을 통째로 비운다 — sessionStorage 의 `guest_minihompy.*` 와
+     혹시 남아 있는 localStorage 의 같은 키만. 다른 키(호스트 기록)는 절대 건드리지 않는다. */
+  function clearGuestStorage() {
+    listKeys(sessionArea).forEach(function (k) {
+      if (k && k.indexOf(GUEST_PREFIX) === 0) { try { sessionArea.removeItem(k); } catch (e) {} }
+    });
+    memoryArea = {};
+    try {
+      listKeys(localStorage).forEach(function (k) {
+        if (k && k.indexOf(GUEST_PREFIX) === 0) { try { localStorage.removeItem(k); } catch (e) {} }
+      });
+    } catch (e) {}
+  }
+  adoptLegacyLocal();
+
   var store = {
     get: function (k, fallback) {
       try {
-        var raw = localStorage.getItem(NS + k);
-        return raw === null ? fallback : JSON.parse(raw);
+        var raw = sessionArea ? sessionArea.getItem(NS + k)
+                              : (Object.prototype.hasOwnProperty.call(memoryArea, k) ? memoryArea[k] : null);
+        return raw === null || raw === undefined ? fallback : JSON.parse(raw);
       } catch (e) { return fallback; }
     },
     set: function (k, v) {
-      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+      writeKey(k, v);
       cloudTouch();
     },
     setLocal: function (k, v) {
-      try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {}
+      writeKey(k, v);
+    },
+    del: function (k) {
+      try { if (sessionArea) sessionArea.removeItem(NS + k); } catch (e) {}
+      try { delete memoryArea[k]; } catch (e) {}
     }
   };
 
@@ -1634,6 +1715,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
   var gateName = $('#gateName');
   var gatePet = $('#gatePet');
   var gateColor = $('#gateColor');
+  var gateLogin = $('#gateLogin');
 
   function openGate(edit) {
     assignMe();
@@ -1665,6 +1747,8 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
     toast(first ? name + ' 님, 게스트 자리에 앉았어요 🌿' : '닉네임을 「' + name + '」 로 바꿨어요');
   });
   meChip.addEventListener('click', function () { openGate(true); });
+  /* 입장 화면에서도 로그인할 수 있다 — 로그아웃 뒤 처음 화면에서 내 기록을 바로 불러오도록 */
+  if (gateLogin) gateLogin.addEventListener('click', function () { cloudSignIn(); });
 
   /* ---------- 출퇴근 기록장 ---------- */
   var attendance = store.get('attendance', []);
@@ -2376,7 +2460,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
 
   var cloud = {
     user: null, auth: null, db: null, ref: null, unsub: null,
-    applying: false, timer: null, mode: 'local', booted: false, quiet: false,
+    applying: false, timer: null, mode: 'local', booted: false, quiet: false, persistence: '',
     clientId: 'g' + Math.random().toString(36).slice(2, 10),
     savedAt: store.get('syncat', '') || ''
   };
@@ -2500,7 +2584,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       }
       if (typeof st.savedAt === 'string' && st.savedAt) {
         cloud.savedAt = st.savedAt;
-        try { localStorage.setItem(NS + 'syncat', JSON.stringify(cloud.savedAt)); } catch (e) {}
+        store.setLocal('syncat', cloud.savedAt);
       }
       if (ME.nickname) closeGate();
       renderSeats();
@@ -2514,7 +2598,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
     if (!cloud || !cloud.user || !cloud.ref || cloud.applying) return;
     if (cloud.mode === 'denied') return;
     cloud.savedAt = new Date().toISOString();
-    try { localStorage.setItem(NS + 'syncat', JSON.stringify(cloud.savedAt)); } catch (e) {}
+    store.setLocal('syncat', cloud.savedAt);
     if (cloud.timer) clearTimeout(cloud.timer);
     cloud.timer = setTimeout(function () { cloud.timer = null; cloudPush(); }, 1000);
   }
@@ -2652,7 +2736,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       }
       /* 게스트 로그인은 이 탭 안에서만 유지한다(SESSION) — 같은 브라우저의 관리자 페이지가
          게스트 계정으로 호스트 기록을 동기화하는 일이 없도록, 로그인 상태를 탭 밖으로 남기지 않는다. */
-      try { cloud.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) {}
+      applySessionPersistence();
       cloud.auth.onAuthStateChanged(cloudAuthChanged);
       if (cloud.auth.getRedirectResult) {
         try {
@@ -2663,6 +2747,18 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       }
       if (cb) cb(true);
     });
+  }
+
+  /* 로그인 상태를 이 탭에만 묶는다 — 결과를 기다렸다가 표시해 두고, 실패해도 로그인 자체는 진행한다 */
+  function applySessionPersistence() {
+    if (!cloud.auth) return null;
+    var p = null;
+    try { p = cloud.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { p = null; }
+    var done = function () { cloud.persistence = 'session'; renderLogin(); };
+    var fail = function () { cloud.persistence = 'failed'; renderLogin(); };
+    if (p && p.then) { try { p.then(done, fail); } catch (e) { done(); } }
+    else done();
+    return p;
   }
 
   function authMsg(err) {
@@ -2685,23 +2781,44 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       } catch (e) { toast('지금은 로그인을 시작할 수 없어요'); return; }
       cloud.mode = 'connecting';
       renderLogin();
-      cloud.auth.signInWithPopup(provider).catch(function (err) {
-        var c = String((err && err.code) || '');
-        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
-          try { cloud.auth.signInWithRedirect(provider); return; } catch (e) {}
-        }
-        cloud.mode = cloud.user ? 'synced' : 'local';
-        renderLogin();
-        toast(authMsg(err));
-      });
+      var start = function () {
+        cloud.auth.signInWithPopup(provider).catch(function (err) {
+          var c = String((err && err.code) || '');
+          if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
+            try { cloud.auth.signInWithRedirect(provider); return; } catch (e) {}
+          }
+          cloud.mode = cloud.user ? 'synced' : 'local';
+          renderLogin();
+          toast(authMsg(err));
+        });
+      };
+      /* 로그인 상태는 이 탭 안에서만(SESSION) — 팝업을 띄우기 직전에 한 번 더 확실하게 걸어 둔다
+         (다른 탭·같은 브라우저의 관리자 페이지가 게스트 계정을 물려받지 않도록) */
+      var keep = applySessionPersistence();
+      if (keep && keep.then) keep.then(start, start); else start();
     }
     if (cloud.auth) { go(); return; }
     toast('로그인 기능을 불러오는 중이에요');
     cloudBoot(function (ok) { if (ok) go(); else toast('지금은 로그인을 불러오지 못했어요'); });
   }
+  /* 로그아웃 — 구글 로그인을 풀고 이 창의 1회용 기록도 함께 비운 뒤 처음(입장) 화면으로 돌아간다.
+     클라우드 `guests/{uid}` 문서는 그대로 두므로 다시 로그인하면 이어서 불러온다.
+     호스트 키(`minihompy.*`·`studio_*`·`room9rock_*`)는 이름이 달라 건드리지 않는다. */
+  function resetGuestSession(notice) {
+    clearGuestStorage();
+    if (notice) {
+      try { if (sessionArea) sessionArea.setItem(NS + 'notice', JSON.stringify(notice)); } catch (e) {}
+    }
+    try { location.reload(); } catch (e) {}
+  }
   function cloudSignOut() {
-    if (!cloud.auth) { cloud.user = null; cloud.mode = 'local'; renderLogin(); return; }
-    cloud.auth.signOut().then(function () {}, function () {
+    cloud.quiet = true;
+    var done = function () {
+      resetGuestSession('로그아웃했어요. 이 창의 1회용 기록도 비웠어요. 다시 로그인하면 내 게스트 기록을 그대로 불러와요');
+    };
+    if (!cloud.auth) { cloud.user = null; cloud.mode = 'local'; renderLogin(); done(); return; }
+    cloud.auth.signOut().then(function () { done(); }, function () {
+      cloud.quiet = false;
       toast('로그아웃하지 못했어요. 잠시 뒤 다시 시도해 주세요');
     });
   }
@@ -2712,7 +2829,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       detachCloud();
       cloud.mode = 'local';
       renderLogin();
-      if (prev && !cloud.quiet) toast('로그아웃했어요. 이 브라우저의 기록은 그대로 있어요');
+      if (prev && !cloud.quiet) toast('로그아웃했어요. 이 창의 1회용 기록은 그대로 있어요');
       cloud.quiet = false;
       return;
     }
@@ -2723,13 +2840,13 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
   function loginStatus() {
     if (!cloud.user) {
       return { label: '로그인', dot: '', title: '기록 유지를 원한다면 로그인하기',
-               line: '지금은 이 브라우저에만 저장돼요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.' };
+               line: '지금은 창을 닫으면 지워지는 1회용 기록이에요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.' };
     }
     if (cloud.mode === 'connecting') return { label: '연결 중', dot: 'busy', title: '클라우드 연결 중', line: '내 게스트 자리와 연결하는 중이에요…' };
-    if (cloud.mode === 'synced') return { label: '동기화됨', dot: 'on', title: '내 게스트 기록 동기화됨', line: '이 브라우저와 클라우드(내 계정)에 함께 저장하고 있어요.' };
-    if (cloud.mode === 'denied') return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '게스트 저장 권한이 없어 이 브라우저에만 저장하고 있어요.' };
-    if (cloud.mode === 'offline') return { label: '오프라인', dot: 'warn', title: '오프라인', line: '연결이 돌아오면 다시 맞출게요. 기록은 이 브라우저에 있어요.' };
-    return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '클라우드에 저장하지 못했어요. 기록은 이 브라우저에 있어요.' };
+    if (cloud.mode === 'synced') return { label: '동기화됨', dot: 'on', title: '내 게스트 기록 동기화됨', line: '내 계정 클라우드에 함께 저장하고 있어요. 창을 닫아도 다음에 로그인하면 이어져요.' };
+    if (cloud.mode === 'denied') return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '게스트 저장 권한이 없어 이 창에만 1회용으로 저장하고 있어요.' };
+    if (cloud.mode === 'offline') return { label: '오프라인', dot: 'warn', title: '오프라인', line: '연결이 돌아오면 다시 맞출게요. 기록은 이 창에 1회용으로 있어요.' };
+    return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '클라우드에 저장하지 못했어요. 기록은 이 창에 1회용으로 있어요.' };
   }
   function renderLogin() {
     var s = loginStatus();
@@ -2745,6 +2862,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
     loginNow.hidden = !cloud.user;
     loginOut.hidden = !cloud.user;
     loginHint.hidden = !!cloud.user;
+    if (gateLogin) gateLogin.hidden = !!cloud.user;
   }
   function openLoginPop() { loginPop.hidden = false; loginBtn.setAttribute('aria-expanded', 'true'); }
   function closeLoginPop() { loginPop.hidden = true; loginBtn.setAttribute('aria-expanded', 'false'); }
@@ -2773,6 +2891,9 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
   loginHint.addEventListener('click', function () { cloudSignIn(); });
 
   /* ---------- 시작 ---------- */
+  var bootNotice = store.get('notice', '');
+  if (bootNotice) { store.del('notice'); toast(String(bootNotice)); }
+
   assignMe();
   renderSeats();
   paintWork();
@@ -2822,16 +2943,19 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
                chip: themeChip ? themeChip.textContent : null };
     },
     work: function () { return { worklog: JSON.parse(JSON.stringify(worklog)), attendance: Array.from(attSet) }; },
-    keys: function () {
-      var out = [];
-      for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i));
-      return out.sort();
+    /* 저장 자리 확인용 — 게스트 기록은 sessionStorage, localStorage 에는 하나도 없어야 한다 */
+    keys: function () { return listKeys(sessionArea).sort(); },
+    localKeys: function () { return listKeys(localStorage).sort(); },
+    store: function () {
+      return { session: listKeys(sessionArea).sort(), local: listKeys(localStorage).sort(),
+               sessionArea: !!sessionArea };
     },
     state: function () { return collectState(); },
     cloud: function () {
       return {
         mode: cloud.mode, uid: cloud.user ? cloud.user.uid : null,
         email: cloud.user ? cloud.user.email : null, booted: cloud.booted,
+        persistence: cloud.persistence,
         ref: cloud.ref ? 'guests/' + (cloud.user ? cloud.user.uid : '') + '/state/guest' : null
       };
     },
