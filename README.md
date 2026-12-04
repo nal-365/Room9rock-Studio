@@ -6,14 +6,19 @@
 `localStorage`에 저장된다. 배포 주소에서 **구글 계정으로 로그인하면** 같은 기록을 Firestore에도 함께 저장해
 아이패드·폰·PC 가 이어진다(로그인하지 않으면 지금처럼 이 브라우저에만).
 
-**▶ https://nal-365.github.io/Room9rock-Studio/**
+**▶ 게스트 5인실** https://nal-365.github.io/Room9rock-Studio/ — 닉네임만 넣으면 바로 들어가는 5인실
+(내 자리 캐릭터 · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음)
+**▶ 관리자** https://nal-365.github.io/Room9rock-Studio/my-desk/ — 아래에 적힌 전체 기능(호스트 전용)
 
 GitHub Pages(`main` 브랜치 `/` 루트)로 그대로 배포된다. 이미지·소리 경로가 모두 상대 경로라
 `https://nal-365.github.io/Room9rock-Studio/` 아래에서 바로 불러와진다(구글 로그인도 이 주소에서).
 
 ```
-index.html                       # 앱 전체 (스타일·로직 한 파일)
+index.html                       # 게스트 5인실 — 닉네임 · 내 자리 · 출퇴근 · 뽀모도로 · 환경음
+my-desk/index.html               # 관리자(호스트) 전체 — 아래 문서의 기능 전부 (자산은 ../assets/)
 assets/
+  room-5seat.webp                # 5인실 방 (1100×1100) — 호스트 하다 + 게스트 책상 4개
+  guest/hada-{yellow,green,pink,purple}.png   # 게스트 캐릭터 4색 (호스트 하다와 같은 그림·자세)
   room-pixel-morning.webp        # 오전 방 (1448×1086, AI 그림 2x)
   room-pixel-day.webp            # 낮 방
   room-pixel-sunset.webp         # 노을 방
@@ -31,7 +36,9 @@ tools/make_logo_sticker.py       # 손그림 로고 JPG → 흰 스티커 테두
 tools/make_logo_icon.py          # (이전) 테두리 없는 투명 PNG — 같은 자리에 쓰지만 지금은 sticker 쪽을 쓴다
 tools/make_favicon_preview.py    # 파비콘 미리보기 이미지(16·32·64 · 탭 목업 · 즐겨찾기 줄)
 tools/make_typing_loop.py        # 음성 메모(.m4a) → 9.22초 타자 루프 (앞뒤 무음 컷·정규화·페이드)
-tools/test_minihompy.py          # Playwright(Chromium) 검증 + 미리보기 스크린샷
+tools/make_guest_seats.py        # 5인실 방 PNG → room-5seat.webp + 게스트 캐릭터 4색 스프라이트
+tools/test_minihompy.py          # 관리자(my-desk/) Playwright 검증 + 미리보기 스크린샷
+tools/test_guest.py              # 게스트·관리자 분리 검증 (저장 키·경로 격리, 두 페이지 동작, 미리보기)
 tools/test_standalone.py         # 단독 HTML 검증
 tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 (가짜 SDK 로 끼워서)
 ```
@@ -56,7 +63,29 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 직접 고른다(내장 음원은 타자 루프 하나). 예전 유튜브 링크 재생은 **완전히 없앴다**(링크 칸·미니 플레이어·iframe·관련 코드까지).
 예전 저장값에 `mix.yt` 나 `ytid` 가 남아 있어도 읽지 않고 넘어가며, 다음에 저장할 때 자연스럽게 사라진다.
 
-## 화면
+## 게스트 5인실 — `index.html`
+
+`https://nal-365.github.io/Room9rock-Studio/` 는 **게스트용**이다. 호스트의 개인 기록과 완전히 갈라 둔 페이지다.
+
+- **입장** — 처음 열면 닉네임(1~10자)을 묻는다. 넣으면 바로 입장(로그인 없음). 닉네임·캐릭터 색·자리는
+  그 브라우저의 `localStorage`(`guest_minihompy.v1.*`)에 남고, 헤더의 `✎ 닉네임` 으로 바꾼다.
+- **내 자리** — 게스트 책상 네 곳 중 한 곳을 무작위로 배정한다(색도 무작위). 캐릭터는 **호스트 하다와 똑같은 그림·
+  같은 자세**에서 몸통 털색만 **노랑·초록·분홍·보라**로 바꾼 4종이고(`tools/make_guest_seats.py`), 앉은 자리에
+  캐릭터 + 닉네임 이름표가 붙는다. 나머지 세 자리는 `빈 자리`, 창가 호스트 자리는 파란 하다 그대로 둔다.
+- **출퇴근 기록장** — 관리자와 같은 세로형 주간 7줄(출근·퇴근·근무 `H`·연속·주 이동·↺). 기록은 이 브라우저에만.
+- **뽀모도로** — 25/5 프리셋 + 직접 만든 세트(집중·휴식×반복).
+- **환경음** — 직접 녹음한 타자 소리 켜기/끄기 + 전체 볼륨·음소거.
+- **테마** — 그린 ↔ 하늘 칩(선택은 `guest_minihompy.v1.theme` 에 저장).
+- **기록 유지 로그인(선택)** — `기록 유지를 원한다면 로그인하기`(헤더 `G 로그인` 칩·출퇴근 카드 아래 한 줄)로
+  구글 로그인하면 **내 계정의 `guests/{uid}/state/guest` 한 문서**에만 닉네임·색·자리·출퇴근·출석·뽀모도로 횟수를
+  함께 저장한다. 로그인하지 않아도 모든 기능이 그대로 동작한다(이 브라우저에만).
+- **격리 원칙** — 게스트 페이지에는 호스트 저장 키(`minihompy.v1.*`)·호스트 문서(`planners/…/state/studio`)·
+  `/my-desk` 링크가 **한 줄도 없다**. 게스트가 로그인해도 호스트 기록은 읽지도 쓰지도 않는다.
+  (`tools/test_guest.py` 가 심어 둔 호스트 기록이 화면·저장소에서 그대로인지 확인한다.)
+- **Firestore 규칙** — 게스트 로그인 저장은 `guests/{uid}` 읽기·쓰기가 허용돼 있어야 한다. 규칙이 없으면
+  페이지는 조용히 `기기 저장` 으로 돌아간다(기록은 계속 이 브라우저에 남는다).
+
+## 화면 (관리자 — `my-desk/`)
 
 **좁은 화면(<768px)** — 세이지 그린(또는 하늘) 프레임 안에 한 줄로 쌓인다:
 `TODAY IS..` → 방 → 작업실 소리 → 출퇴근 기록장 → 미니 달력 → 뽀모도로 → 일일 시간표.
@@ -319,7 +348,7 @@ python3 repos/studio-minihompy/build.py
 # → downloads/방구석-작업실.html (약 0.88MB)
 ```
 
-`index.html`의 `assets/room-pixel-*.webp` 4장 · `assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) ·
+`my-desk/index.html`(관리자)의 `assets/room-pixel-*.webp` 4장 · `assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) ·
 타자 소리(`typing-loop.m4a`) 참조를
 `data:image/webp;base64,…` / `data:image/png;base64,…` / `data:audio/mp4;base64,…`로 바꿔 끼운다.
 처음 열 때 외부 요청이 하나도 없어서 비행기 모드·파일 앱에서도 그대로 열린다
@@ -355,6 +384,7 @@ PW_CHROME=/workspace/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome \
 LD_LIBRARY_PATH=/workspace/.tmp/chroot/usr/lib/x86_64-linux-gnu:/workspace/scratch/libs \
 python3 repos/studio-minihompy/tools/test_minihompy.py
 
+python3 repos/studio-minihompy/tools/test_guest.py          # 게스트 + 관리자 분리 검증
 python3 repos/studio-minihompy/tools/test_standalone.py
 
 # 구글 로그인·동기화(가짜 Firebase SDK) — 로컬 서버를 띄워 검증한다
