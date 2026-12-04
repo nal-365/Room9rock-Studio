@@ -1112,32 +1112,35 @@ body.gated{overflow:hidden}
 }
 .seats{position:absolute;inset:0;pointer-events:none}
 .seat{position:absolute;inset:0}
+/* 캐릭터 — 방 그림(1536×1024) 기준 % 좌표·% 키. 모바일(390px)과 데스크톱(1024px+)이
+   같은 비율로 들어간다. --y 는 책상선 아래로 내려 앉힌 캐릭터의 아래 끝. */
 .seat-pet{
-  position:absolute;left:var(--x);top:var(--y);
-  width:6.54%;height:auto;display:block;z-index:1;
-  transform:translate(-50%,-100%);
+  position:absolute;left:var(--x);bottom:calc(100% - var(--y));
+  height:var(--h);width:auto;display:block;z-index:1;
+  transform:translateX(-50%);
   filter:drop-shadow(0 3px 3px rgba(60,50,40,.18));
 }
-.seat.flip .seat-pet{transform:translate(-50%,-100%) scaleX(-1)}
+.seat.flip .seat-pet{transform:translateX(-50%) scaleX(-1)}
+/* 이름표 — 머리 위에 띄워 옆 자리·머그컵과 겹치지 않게 */
 .seat-tag{
-  position:absolute;left:var(--x);top:var(--y);z-index:3;
-  transform:translate(-50%,4px);
-  display:inline-block;max-width:26vw;
-  padding:2px 7px;border-radius:999px;
+  position:absolute;left:var(--x);top:calc(var(--y) - var(--h) - 0.5%);z-index:3;
+  transform:translate(-50%,-100%);
+  display:inline-block;max-width:12%;
+  padding:0.5px 4px 1px;border-radius:999px;
   background:rgba(255,253,246,.92);
   border:1px dashed rgba(120,110,95,.30);
-  font-size:9px;font-weight:700;line-height:1.3;color:var(--mute-2);
+  font-size:clamp(7.5px,1.35vw,11px);font-weight:700;line-height:1.2;color:var(--mute-2);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 2px 5px -4px rgba(43,58,35,.5);
 }
 .seat-tag.mine{
   background:var(--tint);border:1px solid #8FAE8C;
-  color:var(--ink-sage);font-size:9.5px;font-weight:800;
-  box-shadow:0 0 0 2px rgba(var(--sage-rgb),.16);
+  color:var(--ink-sage);font-weight:800;
+  box-shadow:0 0 0 1.5px rgba(var(--sage-rgb),.16);
 }
 .seat-tag.host{
   background:rgba(253,251,244,.86);border:1px dashed rgba(120,110,95,.34);
-  color:var(--faint-3);font-size:8.5px;letter-spacing:.02em;
+  color:var(--faint-3);letter-spacing:.02em;
 }
 .seat-tag.host b{font-weight:800;color:var(--ink-soft)}
 .room-foot{
@@ -1213,9 +1216,7 @@ body.gated{overflow:hidden}
   .guest-board{grid-template-columns:minmax(0,1.26fr) minmax(300px,.74fr);gap:18px;align-items:start}
   .guest-tools > .block + .block{margin-top:15px;padding-top:15px}
   .b-room .room5{max-width:none}
-  .seat-tag{font-size:10px}
-  .seat-tag.mine{font-size:10.5px}
-  .seat-tag.host{font-size:9.5px}
+  .seat-tag{max-width:11%}
   .room-foot{font-size:10px}
 }
 @media (min-width:960px){
@@ -1535,14 +1536,16 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
   var COLORS = ['yellow', 'green', 'pink', 'purple'];
   var COLOR_NAME = { yellow: '노랑', green: '초록', pink: '분홍', purple: '보라' };
   /* 자리 — 1번(창가)은 호스트, 2~5번이 게스트 자리. 좌표는 방 그림(1536×1024) 기준 %
+     y 는 책상선 아래로 18px 내려 앉힌 캐릭터의 아래 끝.
      (tools/make_guest_seats.py 가 같은 값을 찍어 준다) */
   var SEATS = [
-    { x: 23.11, y: 59.86, flip: false, host: true },
-    { x: 33.01, y: 55.37, flip: false },
-    { x: 42.32, y: 51.86, flip: false },
-    { x: 62.76, y: 52.93, flip: true },
-    { x: 74.09, y: 56.84, flip: true }
+    { x: 22.98, y: 58.88, flip: false, host: true },
+    { x: 32.81, y: 54.05, flip: false },
+    { x: 42.06, y: 49.52, flip: false },
+    { x: 62.63, y: 52.04, flip: true },
+    { x: 74.02, y: 57.21, flip: true }
   ];
+  var PET_H = 14.06;   /* 캐릭터 키 — 방 높이 대비 % */
   function isGuestSeat(i) { return i >= 1 && i < SEATS.length; }
   var ME = {
     nickname: String(store.get('nickname', '') || '').slice(0, 10),
@@ -1575,6 +1578,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
       el.className = 'seat' + (mine ? ' mine' : '');
       el.style.setProperty('--x', s.x + '%');
       el.style.setProperty('--y', s.y + '%');
+      el.style.setProperty('--h', PET_H + '%');
       el.setAttribute('data-seat', String(i));
       var img = null;
       if (s.host) {
@@ -1582,7 +1586,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
         img.className = 'seat-pet';
         img.src = 'assets/guest/hada-host.png';
         img.alt = '호스트 하늘색 하다';
-        img.width = 201; img.height = 260;
+        img.width = 225; img.height = 288;
         el.appendChild(img);
         var htag = document.createElement('span');
         htag.className = 'seat-tag host';
@@ -1594,7 +1598,7 @@ try{var t=JSON.parse(localStorage.getItem('guest_minihompy.v1.theme'));if(t==='s
         img.className = 'seat-pet';
         img.src = 'assets/guest/hada-' + ME.color + '.png';
         img.alt = ME.nickname + ' 하다';
-        img.width = 201; img.height = 260;
+        img.width = 225; img.height = 288;
         el.appendChild(img);
         var tag = document.createElement('span');
         tag.className = 'seat-tag mine';
