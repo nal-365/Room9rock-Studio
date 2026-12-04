@@ -1624,14 +1624,14 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   var COLORS = ['yellow', 'green', 'pink', 'purple'];
   var COLOR_NAME = { yellow: '노랑', green: '초록', pink: '분홍', purple: '보라' };
   /* 자리 — 1번(창가)은 호스트, 2~5번이 게스트 자리. 좌표는 방 그림(1536×1024) 기준 %
-     y 는 책상선 아래로 14px 내려 앉힌 캐릭터의 아래 끝(발·아랫단이 책상 뒤로 들어간다).
+     y 는 책상선 아래로 24px 내려 앉힌 캐릭터의 아래 끝(아랫배·발이 책상 뒤로 들어간다).
      (tools/make_guest_smooth.py 가 같은 값을 찍어 준다) */
   var SEATS = [
-    { x: 22.98, y: 57.71, flip: false, host: true },
-    { x: 32.81, y: 52.88, flip: false },
-    { x: 42.06, y: 48.34, flip: false },
-    { x: 62.63, y: 50.87, flip: true },
-    { x: 74.02, y: 56.03, flip: true }
+    { x: 22.98, y: 58.68, flip: false, host: true },
+    { x: 32.81, y: 53.86, flip: false },
+    { x: 42.06, y: 49.32, flip: false },
+    { x: 62.63, y: 51.85, flip: true },
+    { x: 74.02, y: 57.01, flip: true }
   ];
   var PET_H = 15.625;   /* 캐릭터 키 — 방 높이 대비 % (160px) */
   function isGuestSeat(i) { return i >= 1 && i < SEATS.length; }
