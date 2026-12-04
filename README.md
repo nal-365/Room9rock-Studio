@@ -27,7 +27,8 @@ assets/
   logo-clover-512.png            # 같은 로고 512×512 (기준 원본)
 build.py                         # 방 그림 4장 + 손 4장 + 로고 + 타자 소리를 base64로 넣어 단독 HTML 생성
 tools/make_hada_assets.py        # 하다 방 PNG → 방 그림 webp 4장 + 손 스프라이트 4장
-tools/make_logo_icon.py          # 손그림 로고 JPG → 투명 PNG(512·180·64·32·16) + index.html 파비콘 data URI
+tools/make_logo_sticker.py       # 손그림 로고 JPG → 흰 스티커 테두리 PNG(512·180·64·32·16) + index.html 파비콘 data URI
+tools/make_logo_icon.py          # (이전) 테두리 없는 투명 PNG — 같은 자리에 쓰지만 지금은 sticker 쪽을 쓴다
 tools/make_favicon_preview.py    # 파비콘 미리보기 이미지(16·32·64 · 탭 목업 · 즐겨찾기 줄)
 tools/make_typing_loop.py        # 음성 메모(.m4a) → 9.22초 타자 루프 (앞뒤 무음 컷·정규화·페이드)
 tools/test_minihompy.py          # Playwright(Chromium) 검증 + 미리보기 스크린샷
@@ -329,8 +330,8 @@ python3 repos/studio-minihompy/build.py
 로고는 새날님이 직접 그린 클로버(흰 배경 JPG)에서 만든다.
 
 ```bash
-python3 repos/studio-minihompy/tools/make_logo_icon.py <원본.jpg>
-# → downloads/방구석-작업실-로고-투명.png (512) · 파비콘-180/64/32/16.png
+python3 repos/studio-minihompy/tools/make_logo_sticker.py <원본.jpg>
+# → downloads/방구석-작업실-로고-화이트테두리.png (512) · 파비콘-180/64/32/16.png
 #   + assets/logo-clover-512.png · assets/logo-clover-180.png
 #   + index.html 의 16·32 파비콘 data URI 두 자리
 python3 repos/studio-minihompy/tools/make_favicon_preview.py
@@ -338,10 +339,14 @@ python3 repos/studio-minihompy/tools/make_favicon_preview.py
 ```
 
 1. 가장자리에서 이어지는 흰 배경만 **flood fill** 로 투명하게 지운다(외곽선 안쪽은 건드리지 않는다).
-2. 원본이 작아서(283px) **4배로 키워 마스크를 따고**, 면적 평균(BOX)으로 줄여 테두리 계단을 없앤다.
-3. 납작한 5색(노랑 `#F8ECA2` · 초록 `#D0E5C6` · 하늘 `#D0E4EB` · 갈색 `#806F5F` · 분홍 `#E9BAB2`)으로
-   면을 고르게 해 JPEG 잡음을 걷어낸다.
-4. 정사각형에 **4% 여백**만 남기고 크롭해 512 · 180 · 64 · 32 · 16 으로 저장한다.
+2. 흰 바탕에 그린 그림이라 `p = a·c + (1−a)·255` 로 **알파를 풀고**, 픽셀마다 가장 가까운 팔레트 색을 고른다.
+3. 원본이 작아서(167px) **4배로 키워 마스크를 따고**, 면적 평균(BOX)으로 줄여 테두리 계단을 없앤다.
+4. 납작한 6색(노랑 `#FBF1BC` · 초록 `#BAD5A0` · 하늘 `#C0E4FA` · 진한 갈색 `#544333` ·
+   연한 갈색 `#715C49` · 분홍 `#F5C0BA`)으로 면을 고르게 해 JPEG 잡음을 걷어낸다.
+   — 잎 사이 갈색 쐐기(연한 갈색)를 따로 잡아 두어 그 면이 깎이거나 구멍 나지 않는다.
+5. 실루엣에서 바깥으로 **거리 변환**으로 512px 기준 **30px 흰색(`#FFFFFF`) 테두리**를 두른다(4배 캔버스에서 계산해
+   가장자리를 매끈하게). 16·32·180 파비콘과 제목 앞 로고(1.06em, 약 22px)에서도 흰 테가 또렷하다.
+6. 정사각형에 테두리 바깥 **투명 여백 10px**만 남기고 512 · 180 · 64 · 32 · 16 으로 저장한다.
 
 ## 검증
 
@@ -395,7 +400,8 @@ python3 repos/studio-minihompy/tools/test_firebase.py
   퇴근 → 오늘 줄이 `HH:MM → HH:MM` / 새로고침 유지 / 두 번 눌러 지우기 /
   `< 이번 주 >` 로 지난주·그 전 주 넘겨 보기(앞으로는 막힘, 라벨을 누르면 이번 주)
 - 파비콘·제목 로고: 16·32·180 PNG 링크, 32×32 로 읽히고 모서리 투명 · 노란 잎 · 초록 잎 · 하늘색 몸통 ·
-  갈색 테와 가운데 면 · 분홍 다이아몬드까지 확인 / 제목 앞 로고는 정사각형으로 글자 앞에 붙고 그린·하늘 모두 같은 그림 /
+  갈색 테(진한 외곽선·연한 안쪽 면) · 분홍 다이아몬드 · 로고를 두른 흰 스티커 테두리(32px 좌우 끝 흰색)까지 확인 /
+  제목 앞 로고는 정사각형으로 글자 앞에 붙고 그린·하늘 모두 같은 그림 /
   단독 파일에서는 파비콘·로고도 data URI 로 들어가 따로 받지 않음
 - 미리보기: `downloads/studio-minihompy-preview.png`(아이패드 가로 1024 전체 페이지),
   `downloads/studio-minihompy-preview-mobile.png`(390), `downloads/방구석-작업실-파비콘-미리보기.png`(파비콘)
