@@ -22,7 +22,7 @@ my-desk/index.html               # 관리자(호스트) 전체 — 아래 문서
 assets/
   room-5seat.webp                # 5인실 방 (1536×1024) — 파스텔 ㄱ자 카운터에 의자 다섯 (빈 방)
   room-5seat-fore.webp           # 같은 방의 카운터 앞쪽(책상·노트북·서랍)만 오린 층 — 캐릭터 위에 덮어 가린다
-  guest/hada-host.png            # 호스트 — 직접 그린 파랑햄스터 하다를 그대로 오린 스프라이트
+  guest/hada-host.png            # 호스트 — 직접 그린 파랑햄스터 하다를 그대로 오린 스프라이트 (231×304)
   guest/hada-{yellow,green,pink,purple}.png   # 게스트 캐릭터 4색 (같은 스프라이트에서 털색만)
   room-pixel-morning.webp        # 오전 방 (1448×1086, AI 그림 2x)
   room-pixel-day.webp            # 낮 방
@@ -42,6 +42,7 @@ tools/make_logo_icon.py          # (이전) 테두리 없는 투명 PNG — 같�
 tools/make_favicon_preview.py    # 파비콘 미리보기 이미지(16·32·64 · 탭 목업 · 즐겨찾기 줄)
 tools/make_typing_loop.py        # 음성 메모(.m4a) → 9.22초 타자 루프 (앞뒤 무음 컷·정규화·페이드)
 tools/make_guest_seats.py        # 방 PNG + 하다 그림 → room-5seat.webp · 전경 층 + 캐릭터 5색(호스트·4색)
+                                 #   캐릭터는 원본 실루엣 그대로 — 좌우 대칭·테이퍼링·하단 라운딩 없이 오려만 낸다
 tools/test_minihompy.py          # 관리자(my-desk/) Playwright 검증 + 미리보기 스크린샷
 tools/test_guest.py              # 게스트·관리자 분리 검증 (1회용 sessionStorage·창 닫기·옛 키 정리·SESSION 로그인/로그아웃, 두 페이지 동작, 미리보기)
 tools/test_standalone.py         # 단독 HTML 검증
@@ -80,6 +81,8 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 - **호스트 자리** — 맨 왼쪽 창가 1번 의자에는 하늘색 하다와 `호스트` 이름표가 늘 앉아 있다.
 - **자연스러운 착석** — 캐릭터는 의자와 책상 사이에 서고, 카운터 앞쪽만 오린 `room-5seat-fore.webp` 층이
   위를 덮어 책상·노트북이 앞을 가린다. 오른쪽 두 자리는 카운터가 반대 방향이라 좌우 반전한다.
+  캐릭터 키는 방 높이의 14.84%(152px), 앉는 깊이는 책상선 아래 22px — 책상선 기울기(자리 폭 ±18px)와
+  발 높이(약 13px)를 함께 덮어 어떤 자리에서도 발이나 밑단이 책상 위로 떠 보이지 않는다.
 - **출퇴근 기록장** — 관리자와 같은 세로형 주간 7줄(출근·퇴근·근무 `H`·연속·주 이동·↺). 기록은 이 브라우저에만.
 - **뽀모도로** — 25/5 프리셋 + 직접 만든 세트(집중·휴식×반복).
 - **환경음** — 직접 녹음한 타자 소리 켜기/끄기 + 전체 볼륨·음소거.
