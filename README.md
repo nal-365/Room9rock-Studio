@@ -23,7 +23,7 @@ assets/
   room-6seat.webp                # 6인실 방 (1402×1122) — 대칭 ㄱ자 카운터에 의자 여섯·노트북 여섯
   room-6seat-fore.webp           # 같은 방의 카운터 앞쪽(책상 상판·앞면·노트북 6·머그 4·큐브 전등)만 오린 층 — 캐릭터 위에 덮어 가린다
   guest/hada-host.png            # 호스트 — 애플펜슬 든 매끈한 일러스트 하다 스프라이트 (222×280)
-  guest/hada-{yellow,green,pink,purple,peach}.png   # 게스트 캐릭터 5색 (같은 스프라이트에서 털색만)
+  guest/hada-{yellow,green,pink,purple,peach}.png   # 게스트 캐릭터 파스텔 5색 (같은 스프라이트에서 털색만)
   room-pixel-morning.webp        # 오전 방 (1448×1086, AI 그림 2x)
   room-pixel-day.webp            # 낮 방
   room-pixel-sunset.webp         # 노을 방
@@ -81,7 +81,9 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
   그 창의 `sessionStorage`(`guest_minihompy.v1.*`)에 남고, 헤더의 `✎ 닉네임` 으로 바꾼다.
 - **내 자리** — 게스트 의자 다섯 곳(2~6번) 중 한 곳을 무작위로 배정한다(색도 무작위). 캐릭터는 **애플펜슬을 쥔
   매끈한 일러스트 하다**(`downloads/hada-smooth-pencil.png`)를 흰 배경만 투명하게 오려 낸 스프라이트
-  (`tools/make_guest_smooth.py`)에서 털색만 **노랑·초록·분홍·보라·살구**로 바꾼 5종이고,
+  (`tools/make_guest_smooth.py`)에서 털색만 **노랑·초록·분홍·보라·살구** 파스텔로 바꾼 5종이고,
+  색은 채도를 낮추고 명도를 살짝 올린 부드러운 톤(노랑 `#F7E39C` · 초록 `#B8DEC0` · 분홍 `#F7C6D4` ·
+  보라 `#D7C5F0` · 살구 `#F8D5BD`)이라 방의 나무·크림 톤과 하늘색 호스트 사이에서 쨍하게 튀지 않는다.
   앉은 자리에 캐릭터 + 닉네임 이름표가 붙는다. 나머지 네 자리는 `빈 자리`.
 - **호스트 자리** — 맨 왼쪽 창가 1번 의자에는 하늘색 하다와 `호스트` 이름표가 늘 앉아 있다.
 - **자연스러운 착석** — 캐릭터는 의자와 책상 사이에 서고, 카운터 앞쪽만 오린 `room-6seat-fore.webp` 층이
