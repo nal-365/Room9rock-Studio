@@ -1624,16 +1624,16 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   var COLORS = ['yellow', 'green', 'pink', 'purple'];
   var COLOR_NAME = { yellow: '노랑', green: '초록', pink: '분홍', purple: '보라' };
   /* 자리 — 1번(창가)은 호스트, 2~5번이 게스트 자리. 좌표는 방 그림(1536×1024) 기준 %
-     y 는 책상선 아래로 22px 내려 앉힌 캐릭터의 아래 끝(발 높이·책상선 기울기를 덮는다).
+     y 는 책상선 아래로 11px 내려 앉힌 캐릭터의 아래 끝(외곽선 밑단이 책상 뒤로 들어간다).
      (tools/make_guest_seats.py 가 같은 값을 찍어 준다) */
   var SEATS = [
-    { x: 22.98, y: 58.49, flip: false, host: true },
-    { x: 32.81, y: 53.66, flip: false },
-    { x: 42.06, y: 49.12, flip: false },
-    { x: 62.63, y: 51.65, flip: true },
-    { x: 74.02, y: 56.81, flip: true }
+    { x: 22.98, y: 57.41, flip: false, host: true },
+    { x: 32.81, y: 52.59, flip: false },
+    { x: 42.06, y: 48.05, flip: false },
+    { x: 62.63, y: 50.58, flip: true },
+    { x: 74.02, y: 55.74, flip: true }
   ];
-  var PET_H = 14.84;   /* 캐릭터 키 — 방 높이 대비 % */
+  var PET_H = 14.06;   /* 캐릭터 키 — 방 높이 대비 % */
   function isGuestSeat(i) { return i >= 1 && i < SEATS.length; }
   var ME = {
     nickname: String(store.get('nickname', '') || '').slice(0, 10),
@@ -1674,7 +1674,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
         img.className = 'seat-pet';
         img.src = 'assets/guest/hada-host.png';
         img.alt = '호스트 하늘색 하다';
-        img.width = 231; img.height = 304;
+        img.width = 246; img.height = 288;
         el.appendChild(img);
         var htag = document.createElement('span');
         htag.className = 'seat-tag host';
@@ -1686,7 +1686,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
         img.className = 'seat-pet';
         img.src = 'assets/guest/hada-' + ME.color + '.png';
         img.alt = ME.nickname + ' 하다';
-        img.width = 231; img.height = 304;
+        img.width = 246; img.height = 288;
         el.appendChild(img);
         var tag = document.createElement('span');
         tag.className = 'seat-tag mine';
