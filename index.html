@@ -1151,6 +1151,7 @@ body.gated{overflow:hidden}
   margin:7px 2px 2px;font-size:9.5px;color:var(--mute-3);line-height:1.4;
 }
 .room-foot span{margin:0 3px;color:var(--faint-4)}
+.room-foot .foot-seats{color:inherit;margin:0}
 
 /* 기록 유지 로그인 — 출퇴근 카드 아래 한 줄 */
 .login-hint{
@@ -1222,6 +1223,8 @@ body.gated{overflow:hidden}
   /* 게스트 페이지는 칩이 셋뿐이라 '로그인' 글자까지 보여 준다 */
   .chip.sync .lbl{display:inline}
   .chip.sync{padding:0 10px}
+  /* 좁은 화면에서는 안내를 한 줄로 — 자리 설명은 방 그림 설명에 있고, 1회용·로그인 안내만 남긴다 */
+  .room-foot .foot-seats{display:none}
 }
 @media (min-width:768px){
   .guest-board{grid-template-columns:minmax(0,1.26fr) minmax(300px,.74fr);gap:18px;align-items:start}
@@ -1277,7 +1280,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           <img class="room-fore" src="assets/room-5seat-fore.webp" width="1536" height="1024"
                alt="" aria-hidden="true" draggable="false">
         </div>
-        <p class="room-foot">호스트 자리 하나 · 게스트 자리 네 개 <span>·</span> 창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인</p>
+        <p class="room-foot"><span class="foot-seats">호스트 자리 하나 · 게스트 자리 네 개 · </span>창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인</p>
       </section>
 
       <div class="guest-tools">
