@@ -7,8 +7,11 @@
 아이패드·폰·PC 가 이어진다(로그인하지 않으면 지금처럼 이 브라우저에만).
 
 **▶ 게스트 5인실** https://nal-365.github.io/Room9rock-Studio/ — 닉네임만 넣으면 바로 들어가는 5인실
-(내 자리 캐릭터 · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음)
+(내 자리 캐릭터 · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음) — 기록은 **1회용**(`sessionStorage`)이라
+창을 닫으면 지워지고, 구글 로그인하면 내 계정 `guests/{uid}` 에 남는다
 **▶ 관리자** https://nal-365.github.io/Room9rock-Studio/my-desk/ — 아래에 적힌 전체 기능(호스트 전용)
+
+위의 첫 문단은 관리자(`my-desk/`) 페이지 설명이다 — 그 기록은 `localStorage`(그리고 로그인하면 Firestore)에 남는다.
 
 GitHub Pages(`main` 브랜치 `/` 루트)로 그대로 배포된다. 이미지·소리 경로가 모두 상대 경로라
 `https://nal-365.github.io/Room9rock-Studio/` 아래에서 바로 불러와진다(구글 로그인도 이 주소에서).
