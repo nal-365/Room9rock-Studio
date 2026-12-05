@@ -154,6 +154,38 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 
 ⚠️ 1024×768에서 **뽀모도로를 시작하면** 방 안 하다 머리 위로 남은 시간 말풍선이 떠도 한 화면(768px)을 넘지 않는다.
 
+### 방 전환 — `내 1인실 | 온라인 6인실`
+
+- 방 카드 위 탭 하나로 **내 1인실**(오전·낮·노을·밤 그림 + 손 모션 그대로)과 **온라인 6인실**을 오간다.
+  탭·링크는 방 그림 위에 겹쳐 두어(한 화면 높이가 늘지 않는다) 고른 탭은 `minihompy.v1.roomview` 에 남는다.
+- **온라인 6인실** — 게스트 페이지와 같은 6인실 방(`assets/room-6seat.webp` + `room-6seat-fore.webp`)에
+  맨 왼쪽 창가 **호스트** 하다와 지금 접속 중인 손님만 그린다(색·상태 3종 스프라이트·모션·닉네임 이름표).
+  빈 자리에는 이름표를 띄우지 않고, 방 아래 `접속 중 N명` + 손님마다 `닉네임 · 태블릿/노트북/커피 마시기` 배지,
+  탭에도 인원 배지가 붙는다. `온라인 방 열기 ↗` 는 게스트 페이지(`../`)를 새 창으로 연다(단독 HTML 에서는 숨김).
+- **현황은 어떻게 오나** — 게스트 페이지가 자리에 앉으면 `rooms/online/seats/{자리번호}` 한 문서에
+  닉네임·색·상태·마지막 신호 시각만 1분마다 남기고(창을 닫으면 `pagehide` 로 지운다), 호스트는 이 컬렉션을
+  `onSnapshot` 으로 읽는다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(`guests/{uid}`)과
+  호스트 기록(`planners/{uid}/state/studio`)은 건드리지 않는다.
+- **규칙이 없을 때** — Firestore 규칙에 `rooms/online` 이 없으면 같은 브라우저의 다른 탭·창에서 오는
+  `BroadcastChannel`(`room9rock-presence`) 신호만으로 보여 주고, 방 아래에 그 사실을 한 줄로 알린다.
+  다른 기기 손님까지 보려면 Firebase 콘솔 → Firestore Database → 규칙 에서 아래를 기존 규칙 안
+  `match /databases/{database}/documents { … }` 에 붙이고 게시한다.
+
+```
+    // 방구석 작업실 온라인 — 6인실 접속 현황 (로그인 없이 자기 자리만 알린다)
+    match /rooms/online/seats/{seat} {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.seat == int(seat) && int(seat) >= 1 && int(seat) <= 5
+        && request.resource.data.nickname is string && request.resource.data.nickname.size() <= 10
+        && request.resource.data.color in ['yellow', 'green', 'pink', 'purple', 'peach']
+        && request.resource.data.pose in ['tablet', 'laptop', 'coffee']
+        && request.resource.data.at is string
+        && request.resource.data.keys().hasOnly(['seat', 'nickname', 'color', 'pose', 'clientId', 'at', 'onlineAt', 'app']);
+      allow delete: if true;
+    }
+```
+
 **오전 · 낮 · 노을 · 밤** — 시간에 맞춰 자동으로 바뀐다.
 
 **하다** — 방 한가운데 책상에 앉아 태블릿에 그림을 그리는 파랑햄스터. **펜 쥔 손이 사각사각**
@@ -386,12 +418,15 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 
 ```bash
 python3 repos/studio-minihompy/build.py
-# → downloads/방구석-작업실.html (약 0.88MB)
+# → downloads/방구석-작업실.html (약 1.38MB)
 ```
 
-`my-desk/index.html`(관리자)의 `assets/room-pixel-*.webp` 4장 · `assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) ·
+`my-desk/index.html`(관리자)의 `assets/room-pixel-*.webp` 4장 · `assets/room-6seat*.webp` 2장 ·
+`assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) · 호스트 하다(`assets/guest/hada-host-tablet.png`) ·
 타자 소리(`typing-loop.m4a`) 참조를
 `data:image/webp;base64,…` / `data:image/png;base64,…` / `data:audio/mp4;base64,…`로 바꿔 끼운다.
+손님 하다 스프라이트는 파일마다 55KB쯤 되어 넣지 않고, 단독 파일에서는 호스트 하다로 대신한다
+(단독 파일은 `file://` 이라 다른 기기 손님이 보이지 않는다 — 방 전환·호스트 자리는 그대로 동작).
 처음 열 때 외부 요청이 하나도 없어서 비행기 모드·파일 앱에서도 그대로 열린다
 (플리 곡도 사용자가 고른 기기 안의 파일뿐이라 네트워크를 타지 않는다).
 
@@ -433,6 +468,9 @@ python3 repos/studio-minihompy/tools/test_firebase.py
 ```
 
 - 콘솔 에러·페이지 예외 0
+- 방 전환 `[내 1인실 | 온라인 6인실]` — 1인실 그림·손 모션 그대로 / 6인실은 호스트 + 접속 중인 손님만,
+  빈 자리 이름표 없음, `접속 중 N명`·상태 배지, 창을 닫으면 그 자리가 빔, 고른 탭은 새로고침해도 유지
+  (같은 브라우저 손님 = BroadcastChannel · Firestore `rooms/online/seats` 문서 두 길 모두 확인)
 - 390 / 430 / 768 / 820 / 1024 / 1180 / 1366px 가로 넘침 0
 - 1024px에서 좌 24% / 가운데 55% / 우 21% 3열(왼쪽 221px · 오른쪽 193px), 방이 페이지 가운데, 세 열 끝 높이 차 0px
 - 1024×768에서 세로 스크롤 없이 한 화면(출근 버튼 + 주 이동 + 7줄이 한 칸 길어진 만큼 달력 주위 틈으로 맞춤),
