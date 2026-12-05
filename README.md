@@ -6,9 +6,9 @@
 `localStorage`에 저장된다. 배포 주소에서 **구글 계정으로 로그인하면** 같은 기록을 Firestore에도 함께 저장해
 아이패드·폰·PC 가 이어진다(로그인하지 않으면 지금처럼 이 브라우저에만).
 
-**▶ 게스트 6인실** https://nal-365.github.io/Room9rock-Studio/ — 닉네임만 넣으면 바로 들어가는 6인실
-(내 자리 캐릭터 · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음) — 기록은 **1회용**(`sessionStorage`)이라
-창을 닫으면 지워지고, 구글 로그인하면 내 계정 `guests/{uid}` 에 남는다
+**▶ 방구석 작업실 온라인** https://nal-365.github.io/Room9rock-Studio/ — 닉네임만 넣으면 바로 들어가는 온라인 작업실
+(내 자리 캐릭터 · 하다 상태 3종(작업-태블릿/작업-노트북/휴식-커피) · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음) — 기록은 **1회용**(`sessionStorage`)이라
+창을 닫으면 지워지고, 구글 로그인하면 내 계정 `guests/{uid}` 에 남는다. 고른 하다 상태(`pose`)도 함께 저장된다
 **▶ 관리자** https://nal-365.github.io/Room9rock-Studio/my-desk/ — 아래에 적힌 전체 기능(호스트 전용)
 
 위의 첫 문단은 관리자(`my-desk/`) 페이지 설명이다 — 그 기록은 `localStorage`(그리고 로그인하면 Firestore)에 남는다.
@@ -17,13 +17,15 @@ GitHub Pages(`main` 브랜치 `/` 루트)로 그대로 배포된다. 이미지·
 `https://nal-365.github.io/Room9rock-Studio/` 아래에서 바로 불러와진다(구글 로그인도 이 주소에서).
 
 ```
-index.html                       # 게스트 6인실 — 닉네임 · 내 자리 · 출퇴근 · 뽀모도로 · 환경음
+index.html                       # 방구석 작업실 온라인 — 닉네임 · 내 자리 · 하다 상태 3종 · 출퇴근 · 뽀모도로 · 환경음
 my-desk/index.html               # 관리자(호스트) 전체 — 아래 문서의 기능 전부 (자산은 ../assets/)
 assets/
   room-6seat.webp                # 6인실 방 (1402×1122) — 대칭 ㄱ자 카운터에 의자 여섯·노트북 여섯
   room-6seat-fore.webp           # 같은 방의 카운터 앞쪽(책상 상판·앞면·노트북 6·머그 4·큐브 전등)만 오린 층 — 캐릭터 위에 덮어 가린다
-  guest/hada-host.png            # 호스트 — 애플펜슬 든 매끈한 일러스트 하다 스프라이트 (222×280)
-  guest/hada-{yellow,green,pink,purple,peach}.png   # 게스트 캐릭터 파스텔 5색 (같은 스프라이트에서 털색만)
+  guest/hada-host.png            # 호스트 — 애플펜슬 든 매끈한 일러스트 하다 스프라이트 (222×280, 호환용)
+  guest/hada-{host,yellow,green,pink,purple,peach}-{tablet,laptop,coffee}.png
+                                 # 상태 3종 × 6색 스프라이트 (222×280) — tablet 은 애플펜슬, laptop 은 타자, coffee 는 머그컵
+  guest/hada-{yellow,green,pink,purple,peach}.png   # 예전 이름 그대로 둔 호환용 5색 (tablet 과 같은 그림)
   room-pixel-morning.webp        # 오전 방 (1448×1086, AI 그림 2x)
   room-pixel-day.webp            # 낮 방
   room-pixel-sunset.webp         # 노을 방
@@ -36,6 +38,8 @@ assets/
   logo-clover-180.png            # 직접 그린 클로버 로고 (투명 PNG) — apple-touch-icon · 제목 앞 로고
   logo-clover-512.png            # 같은 로고 512×512 (기준 원본)
 build.py                         # 방 그림 4장 + 손 4장 + 로고 + 타자 소리를 base64로 넣어 단독 HTML 생성
+tools/make_guest_smooth.py       # 매끈한 하다 일러스트 1장 → 호스트·게스트 5색 (tablet, 222×280)
+tools/make_guest_poses.py        # downloads/hada-pose-{laptop,coffee}-raw.png → 6색 × laptop/coffee + tablet 복사
 tools/make_hada_assets.py        # 하다 방 PNG → 방 그림 webp 4장 + 손 스프라이트 4장
 tools/make_logo_sticker.py       # 손그림 로고 JPG → 흰 스티커 테두리 PNG(512·180·64·32·16) + index.html 파비콘 data URI
 tools/make_logo_icon.py          # (이전) 테두리 없는 투명 PNG — 같은 자리에 쓰지만 지금은 sticker 쪽을 쓴다
