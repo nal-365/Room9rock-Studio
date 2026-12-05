@@ -20,8 +20,10 @@ GitHub Pages(`main` 브랜치 `/` 루트)로 그대로 배포된다. 이미지·
 index.html                       # 방구석 작업실 온라인 — 닉네임 · 내 자리 · 하다 상태 3종 · 출퇴근 · 뽀모도로 · 환경음
 my-desk/index.html               # 관리자(호스트) 전체 — 아래 문서의 기능 전부 (자산은 ../assets/)
 assets/
-  room-6seat.webp                # 6인실 방 (1402×1122) — 대칭 ㄱ자 카운터에 의자 여섯·노트북 여섯
-  room-6seat-fore.webp           # 같은 방의 카운터 앞쪽(책상 상판·앞면·노트북 6·머그 4·큐브 전등)만 오린 층 — 캐릭터 위에 덮어 가린다
+  room-6seat.webp                # 6인실 방 (1402×1122) — 대칭 ㄱ자 카운터에 의자 여섯, 책상 위는 비어 있다
+  room-6seat-fore.webp           # 같은 방의 카운터 앞쪽(책상 상판·앞면·중앙 큐브 전등)만 오린 층 — 캐릭터 위에 덮어 가린다
+  guest/item-{tablet,laptop,coffee}.png
+                                 # 책상 위 동적 아이템 3종 (투명 PNG, 300px) — 앉은 사람의 상태에 맞춰 그 자리 책상 위에
   guest/hada-host.png            # 호스트 — 애플펜슬 든 매끈한 일러스트 하다 스프라이트 (222×280, 호환용)
   guest/hada-{host,yellow,green,pink,purple,peach}-{tablet,laptop,coffee}.png
                                  # 상태 3종 × 6색 스프라이트 (222×280) — tablet 은 애플펜슬, laptop 은 타자, coffee 는 머그컵
@@ -45,8 +47,10 @@ tools/make_logo_sticker.py       # 손그림 로고 JPG → 흰 스티커 테두
 tools/make_logo_icon.py          # (이전) 테두리 없는 투명 PNG — 같은 자리에 쓰지만 지금은 sticker 쪽을 쓴다
 tools/make_favicon_preview.py    # 파비콘 미리보기 이미지(16·32·64 · 탭 목업 · 즐겨찾기 줄)
 tools/make_typing_loop.py        # 음성 메모(.m4a) → 9.22초 타자 루프 (앞뒤 무음 컷·정규화·페이드)
-tools/make_guest_6seat.py        # 6인실 방 PNG → room-6seat.webp · 전경 층(책상·노트북·머그·전등)
+tools/make_guest_6seat.py        # (이전) 6인실 방 PNG → room-6seat.webp · 전경 층(책상·노트북·머그·전등)
                                  #   물건은 상자마다 grabCut 으로 배경과 갈라 실루엣만 덮는다
+tools/make_guest_items.py        # (지금) 깨끗한 빈 책상 방 → room-6seat.webp · 전경(책상·전등) + 아이템 3종 투명 PNG
+                                 #   아이템은 테두리에 닿은 흰 배경만 flood-fill 로 지우고 경계는 흰 정도로 반투명
 tools/make_guest_smooth.py       # 애플펜슬 든 매끈한 일러스트 하다 → 투명 배경 + 캐릭터 6색(호스트·5색)
                                  #   지금 쓰는 자산. 흰 배경만 flood-fill로 지우고 안티앨리어싱 알파·할로 없이,
                                  #   이마·양옆 털만 HSV로 옮긴다(외곽선·볼·얼굴·손·흰 몸통은 그대로)
@@ -88,13 +92,19 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
   (`tools/make_guest_smooth.py`)에서 털색만 **노랑·초록·분홍·보라·살구** 파스텔로 바꾼 5종이고,
   색은 채도를 낮추고 명도를 살짝 올린 부드러운 톤(노랑 `#F7E39C` · 초록 `#B8DEC0` · 분홍 `#F7C6D4` ·
   보라 `#D7C5F0` · 살구 `#F8D5BD`)이라 방의 나무·크림 톤과 하늘색 호스트 사이에서 쨍하게 튀지 않는다.
-  앉은 자리에 캐릭터 + 닉네임 이름표가 붙는다. 나머지 네 자리는 `빈 자리`.
-- **호스트 자리** — 맨 왼쪽 창가 1번 의자에는 하늘색 하다와 `호스트` 이름표가 늘 앉아 있다.
+  앉은 자리에 캐릭터 + 닉네임 이름표가 붙는다. 나머지 네 자리는 이름표도 아이템도 없는 빈 자리다.
+- **호스트 자리** — 맨 왼쪽 창가 1번 의자는 호스트가 자기 화면(`my-desk/`)을 열어 둔 동안에만 하늘색 하다와
+  `호스트` 이름표가 앉는다. `rooms/online/seats/0` 문서나 같은 브라우저의 `BroadcastChannel` 신호로 알고,
+  창을 닫으면(`pagehide`) 바로 빈다(신호가 10분 끊겨도 빈 자리). 접속하지 않았으면 1번 자리도 깨끗한 빈 책상이다.
+- **책상 위 아이템** — 앉은 사람의 `pose` 에 맞춰 그 자리 책상 위에만 놓는다 — 작업-태블릿은 아이패드+스탠드,
+  작업-노트북은 노트북, 휴식-커피는 나무 코스터 위 버터쿠키 접시. 카운터 전경(z 2)보다 위, 빈 자리에는 아무것도
+  놓지 않는다. 좌석 폭 대비 크기는 태블릿 8.4% · 노트북 9.2% · 커피 접시 5.6%, 방 가운데 쪽으로 살짝 밀고
+  오른쪽 세 자리는 아이템도 좌우 반전한다.
 - **자연스러운 착석** — 캐릭터는 의자와 책상 사이에 서고, 카운터 앞쪽만 오린 `room-6seat-fore.webp` 층이
-  위를 덮어 책상·노트북·머그·큐브 전등이 앞을 가린다. 왼쪽 세 자리는 정방향, 오른쪽 세 자리는
-  카운터가 반대 방향이라 좌우 반전한다.
+  위를 덮어 책상·큐브 전등이 앞을 가린다. 왼쪽 세 자리는 정방향, 오른쪽 세 자리는 카운터가 반대 방향이라
+  좌우 반전한다.
   캐릭터 키는 방 높이의 12.478%(140px), 앉는 깊이는 책상선 아래 30px — 아랫배와 밑단(갈색 외곽선)이
-  책상·노트북 뒤로 들어가 밑단이 책상 위로 떠 보이지 않고, 손에 쥔 애플펜슬과 앞발은 책상 위로 드러난다.
+  책상 뒤로 들어가 밑단이 책상 위로 떠 보이지 않고, 손에 쥔 애플펜슬과 앞발은 책상 위로 드러난다.
 - **할로 없는 투명 배경** — 흰 바탕은 **테두리에 닿은 흰 덩어리만** flood-fill로 지워, 배경과 같은 색인
   안쪽 흰 털·작은 흰 발은 그대로 남는다. 경계는 갈색 외곽선이 흰 배경과 섞인 픽셀의 덮임 정도로 알파를
   풀고(`p = a·c + (1−a)·255`) 그 알파로 색을 되돌려(unpremultiply), 어떤 바탕 위에서도 **흰 테두리가 남지 않는다**.
@@ -157,28 +167,34 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 ### 방 전환 — `내 1인실 | 온라인 6인실`
 
 - 방 카드 위 탭 하나로 **내 1인실**(오전·낮·노을·밤 그림 + 손 모션 그대로)과 **온라인 6인실**을 오간다.
-  탭·링크는 방 그림 위에 겹쳐 두어(한 화면 높이가 늘지 않는다) 고른 탭은 `minihompy.v1.roomview` 에 남는다.
+  탭은 방 그림 위에 겹쳐 두고(한 화면 높이가 늘지 않는다) 고른 탭은 `minihompy.v1.roomview` 에 남는다.
 - **온라인 6인실** — 게스트 페이지와 같은 6인실 방(`assets/room-6seat.webp` + `room-6seat-fore.webp`)에
-  맨 왼쪽 창가 **호스트** 하다와 지금 접속 중인 손님만 그린다(색·상태 3종 스프라이트·모션·닉네임 이름표).
-  빈 자리에는 이름표를 띄우지 않고, 방 아래 `접속 중 N명` + 손님마다 `닉네임 · 태블릿/노트북/커피 마시기` 배지,
-  탭에도 인원 배지가 붙는다. `온라인 방 열기 ↗` 는 게스트 페이지(`../`)를 새 창으로 연다(단독 HTML 에서는 숨김).
+  맨 왼쪽 창가 **호스트**(이 화면을 열어 둔 동안)와 지금 접속 중인 손님만 그린다(색·상태 3종 스프라이트·모션·닉네임 이름표
+  ·책상 위 아이템). 빈 자리에는 이름표도 아이템도 없고, 방 아래 `접속 중 N명` + 손님마다 `닉네임 · 태블릿/노트북/커피 마시기` 배지,
+  탭에도 인원 배지가 붙는다.
+- **호스트도 상태 3종** — 방 아래 `호스트 하다` 칩으로 `✏️ 작업 - 태블릿 / 💻 작업 - 노트북 / ☕ 휴식 - 커피 마시기`를
+  고른다(`minihompy.v1.hostPose`). 바로 1번 자리 하다의 포즈·모션·책상 아이템이 바뀌고 `rooms/online/seats/0` ·
+  BroadcastChannel 신호도 새 상태로 나간다.
 - **현황은 어떻게 오나** — 게스트 페이지가 자리에 앉으면 `rooms/online/seats/{자리번호}` 한 문서에
   닉네임·색·상태·마지막 신호 시각만 1분마다 남기고(창을 닫으면 `pagehide` 로 지운다), 호스트는 이 컬렉션을
-  `onSnapshot` 으로 읽는다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(`guests/{uid}`)과
+  `onSnapshot` 으로 읽는다. 호스트 자신도 같은 방식으로 `rooms/online/seats/0`(`color: 'host'`)에 앉아 있다고 알리고,
+  창을 닫으면 지운다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(`guests/{uid}`)과
   호스트 기록(`planners/{uid}/state/studio`)은 건드리지 않는다.
 - **규칙이 없을 때** — Firestore 규칙에 `rooms/online` 이 없으면 같은 브라우저의 다른 탭·창에서 오는
   `BroadcastChannel`(`room9rock-presence`) 신호만으로 보여 주고, 방 아래에 그 사실을 한 줄로 알린다.
+  `rooms/online/seats/0` 쓰기만 막혀 있어도(아래 규칙의 `>= 1` · 색 목록) 앱은 그대로 동작하며
+  `Firestore 규칙이 호스트 자리(rooms/online/seats/0)를 막고 있어 같은 브라우저에서만 보여요` 라고 알린다.
   다른 기기 손님까지 보려면 Firebase 콘솔 → Firestore Database → 규칙 에서 아래를 기존 규칙 안
   `match /databases/{database}/documents { … }` 에 붙이고 게시한다.
 
 ```
-    // 방구석 작업실 온라인 — 6인실 접속 현황 (로그인 없이 자기 자리만 알린다)
+    // 방구석 작업실 온라인 — 6인실 접속 현황 (로그인 없이 자기 자리만 알린다 / 호스트는 0번 자리)
     match /rooms/online/seats/{seat} {
       allow read: if true;
       allow create, update: if
-        request.resource.data.seat == int(seat) && int(seat) >= 1 && int(seat) <= 5
+        request.resource.data.seat == int(seat) && int(seat) >= 0 && int(seat) <= 5
         && request.resource.data.nickname is string && request.resource.data.nickname.size() <= 10
-        && request.resource.data.color in ['yellow', 'green', 'pink', 'purple', 'peach']
+        && request.resource.data.color in ['yellow', 'green', 'pink', 'purple', 'peach', 'host']
         && request.resource.data.pose in ['tablet', 'laptop', 'coffee']
         && request.resource.data.at is string
         && request.resource.data.keys().hasOnly(['seat', 'nickname', 'color', 'pose', 'clientId', 'at', 'onlineAt', 'app']);
@@ -418,15 +434,15 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 
 ```bash
 python3 repos/studio-minihompy/build.py
-# → downloads/방구석-작업실.html (약 1.38MB)
+# → downloads/방구석-작업실.html (약 1.8MB)
 ```
 
 `my-desk/index.html`(관리자)의 `assets/room-pixel-*.webp` 4장 · `assets/room-6seat*.webp` 2장 ·
-`assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) · 호스트 하다(`assets/guest/hada-host-tablet.png`) ·
-타자 소리(`typing-loop.m4a`) 참조를
+`assets/hand-*.png` 4장 · 로고(`logo-clover-180.png`) · 호스트 하다 3상태(`assets/guest/hada-host-{tablet,laptop,coffee}.png`) ·
+책상 위 아이템 3종(`assets/guest/item-*.png`) · 타자 소리(`typing-loop.m4a`) 참조를
 `data:image/webp;base64,…` / `data:image/png;base64,…` / `data:audio/mp4;base64,…`로 바꿔 끼운다.
 손님 하다 스프라이트는 파일마다 55KB쯤 되어 넣지 않고, 단독 파일에서는 호스트 하다로 대신한다
-(단독 파일은 `file://` 이라 다른 기기 손님이 보이지 않는다 — 방 전환·호스트 자리는 그대로 동작).
+(단독 파일은 `file://` 이라 다른 기기 손님이 보이지 않는다 — 방 전환·호스트 자리·호스트 상태 칩은 그대로 동작).
 처음 열 때 외부 요청이 하나도 없어서 비행기 모드·파일 앱에서도 그대로 열린다
 (플리 곡도 사용자가 고른 기기 안의 파일뿐이라 네트워크를 타지 않는다).
 

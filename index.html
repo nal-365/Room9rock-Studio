@@ -1124,11 +1124,24 @@ body.gated{overflow:hidden}
 .seat.flip .seat-pet{--flip:-1}
 /* 상태별 모션 — 내 하다(그리고 호스트는 은은하게). 방 안 좌표·뒤집힘은 그대로 두고
    translate·rotate 만 얹는다. prefers-reduced-motion 이면 아래 미디어쿼리에서 모두 끈다. */
-.seat.mine .seat-pet.pose-tablet,
-.seat-pet.host-pet{animation:petTablet 3.6s ease-in-out infinite}
-.seat-pet.host-pet{animation-name:petTabletSoft;animation-duration:5.6s}
-.seat.mine .seat-pet.pose-laptop{animation:petLaptop 1.9s ease-in-out infinite}
-.seat.mine .seat-pet.pose-coffee{animation:petCoffee 6.4s ease-in-out infinite}
+.seat-pet.pose-tablet{animation:petTablet 3.6s ease-in-out infinite}
+.seat-pet.pose-laptop{animation:petLaptop 1.9s ease-in-out infinite}
+.seat-pet.pose-coffee{animation:petCoffee 6.4s ease-in-out infinite}
+/* 호스트는 같은 상태라도 조금 더 은은하게 */
+.seat-pet.host-pet.pose-tablet{animation-name:petTabletSoft;animation-duration:5.6s}
+.seat-pet.host-pet.pose-laptop{animation-duration:2.6s}
+.seat-pet.host-pet.pose-coffee{animation-duration:7.4s}
+/* 책상 위 아이템 — 앉은 사람의 상태에 맞춰 그 자리 책상 위에만 놓는다 (빈 자리에는 없다).
+   카운터 전경(z 2) 위, 이름표와 같은 층. 좌우 자리는 방 그림 각도에 맞춰 좌우 반전. */
+.seat-item{
+  position:absolute;left:var(--ix);bottom:calc(100% - var(--iy));
+  width:var(--iw);height:auto;display:block;z-index:3;
+  --iflip:1;
+  transform:translateX(-50%) scaleX(var(--iflip));
+  filter:drop-shadow(0 2px 2px rgba(60,50,40,.16));
+  pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+.seat.flip .seat-item{--iflip:-1}
 @keyframes petTablet{
   0%,100%{transform:translateX(-50%) scaleX(var(--flip)) translateY(0) rotate(0deg)}
   26%{transform:translateX(-50%) scaleX(var(--flip)) translateY(-3px) rotate(-.9deg)}
@@ -1341,7 +1354,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       <section class="block b-room" id="room">
         <div class="room room6">
           <img class="room-img" src="assets/room-6seat.webp" width="1402" height="1122"
-               alt="6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 노트북 여섯 대와 머그컵이 놓여 있고, 왼쪽 창가 첫 자리는 하늘색 하다가 앉은 호스트 자리, 나머지 다섯 자리는 게스트 자리다">
+               alt="6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 빈 책상 여섯 자리가 놓여 있고, 왼쪽 창가 첫 자리는 호스트 자리, 나머지 다섯 자리는 게스트 자리다">
           <div class="seats" id="seats" aria-label="6인실 자리"></div>
           <img class="room-fore" src="assets/room-6seat-fore.webp" width="1402" height="1122"
                alt="" aria-hidden="true" draggable="false">
@@ -1715,7 +1728,76 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     { x: 79.39, y: 58.06, flip: true }
   ];
   var PET_H = 12.478;   /* 캐릭터 키 — 방 높이 대비 % (140px) */
+  /* 책상 위 아이템 — 앉은 사람의 상태에 맞춰 그 자리 책상 위에만 놓는다(빈 자리에는 없다).
+     w = 방 폭 대비 %, drop = 캐릭터 아래끝(--y)에서 책상 앞쪽으로 더 내린 %, dx = 방 가운데 쪽으로 민 % */
+  var ITEMS = {
+    tablet: { file: 'item-tablet', w: 8.4, drop: 2.2 },
+    laptop: { file: 'item-laptop', w: 9.2, drop: 2.0 },
+    coffee: { file: 'item-coffee', w: 5.6, drop: 2.6 }
+  };
+  function itemSrc(pose) { return 'assets/guest/' + (ITEMS[pose] || ITEMS.tablet).file + '.png'; }
+  function itemStyle(s, pose) {
+    var it = ITEMS[pose] || ITEMS.tablet;
+    var dx = s.flip ? -2.0 : 2.0;   /* 책상이 방 가운데로 모이므로 아이템도 살짝 안쪽으로 */
+    return '--ix:' + (s.x + dx).toFixed(2) + '%;--iy:' + (s.y + it.drop).toFixed(2) + '%;--iw:' + it.w + '%';
+  }
+  function itemEl(s, pose) {
+    var img = document.createElement('img');
+    img.className = 'seat-item';
+    img.src = itemSrc(pose);
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.draggable = false;
+    img.setAttribute('style', itemStyle(s, pose));
+    return img;
+  }
   function isGuestSeat(i) { return i >= 1 && i < SEATS.length; }
+
+  /* 호스트 자리 — 호스트가 자기 화면을 열어 둔 동안에만 1번(0번 인덱스) 자리에 앉는다.
+     호스트 화면이 남기는 `rooms/online/seats/0` 문서나 같은 브라우저의 BroadcastChannel 신호로만
+     판단하고, 10분 동안 신호가 없으면 자리를 비운 것으로 본다(게스트와 같은 기준). */
+  var HOST_STALE = 10 * 60 * 1000;
+  var HOST = { entry: null, unsub: null, booth: null, asked: false };
+  function hostFresh() {
+    return HOST.entry && (Date.now() - HOST.entry.at <= HOST_STALE) ? HOST.entry : null;
+  }
+  function hostApply(d) {
+    if (!d || typeof d !== 'object') return;
+    if (Number(d.seat) !== 0 && d.color !== 'host') return;
+    var at = Date.parse(d.at);
+    if (!isFinite(at)) return;
+    var t = Date.now();
+    if (at > t + 120000) at = t;          /* 기기 시계가 앞서 있어도 보이게 */
+    var pose = isPose(d.pose) ? d.pose : 'tablet';
+    var prev = HOST.entry;
+    HOST.entry = { at: at, pose: pose };
+    if (!prev || prev.pose !== pose || !(Date.now() - prev.at <= HOST_STALE)) renderSeats();
+  }
+  function hostClear() {
+    if (!HOST.entry) return;
+    HOST.entry = null;
+    renderSeats();
+  }
+  function hostAsk() {
+    if (!HOST.booth || HOST.asked) return;
+    HOST.asked = true;
+    try { HOST.booth.postMessage({ type: 'hello', from: 'guest' }); } catch (e) {}
+  }
+  try {
+    if ('BroadcastChannel' in window) {
+      /* 호스트 탭이 알려 주는 자리 신호만 골라 받는다 (내 자리 신호는 PRES 가 따로 보낸다) */
+      HOST.booth = new BroadcastChannel('room9rock-presence');
+      HOST.booth.onmessage = function (ev) {
+        var d = ev.data || {};
+        if (d.type === 'presence') hostApply(d);
+        /* 호스트가 창을 닫으면 바로 빈 자리로 (문서 삭제를 못 받은 경우) */
+        else if (d.type === 'leave' && (Number(d.seat) === 0 || d.color === 'host')) hostClear();
+      };
+    }
+  } catch (e) { HOST.booth = null; }
+  /* 게스트도 자리를 알리며 "나 여기 있어" 하고 인사하면 호스트가 바로 자기 자리를 다시 알린다 */
+  setTimeout(hostAsk, 300);
+
   var ME = {
     nickname: String(store.get('nickname', '') || '').slice(0, 10),
     color: String(store.get('color', '') || ''),
@@ -1744,6 +1826,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
 
   function renderSeats() {
     seatsEl.querySelectorAll('.seat').forEach(function (el) { el.remove(); });
+    var host = hostFresh();
     SEATS.forEach(function (s, i) {
       var el = document.createElement('div');
       var mine = !s.host && ME.nickname && ME.seat === i;
@@ -1754,17 +1837,23 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       el.setAttribute('data-seat', String(i));
       var img = null;
       if (s.host) {
-        img = document.createElement('img');
-        img.className = 'seat-pet host-pet';
-        img.src = petSrc('host', 'tablet');
-        img.alt = '호스트 하늘색 하다';
-        img.width = 222; img.height = 280;
-        el.appendChild(img);
-        var htag = document.createElement('span');
-        htag.className = 'seat-tag host';
-        htag.textContent = '호스트';
-        el.appendChild(htag);
-        el.setAttribute('aria-label', '호스트 자리');
+        /* 호스트가 자기 화면을 열어 두었을 때만 앉아 있다 — 아니면 빈 자리(이름표 없음) */
+        if (host) {
+          img = document.createElement('img');
+          img.className = 'seat-pet host-pet pose-' + host.pose;
+          img.src = petSrc('host', host.pose);
+          img.alt = '호스트 하늘색 하다 (' + POSE_LABEL[host.pose] + ')';
+          img.width = 222; img.height = 280;
+          el.appendChild(img);
+          el.appendChild(itemEl(s, host.pose));
+          var htag = document.createElement('span');
+          htag.className = 'seat-tag host';
+          htag.textContent = '호스트';
+          el.appendChild(htag);
+          el.setAttribute('aria-label', '호스트 자리 (' + POSE_LABEL[host.pose] + ')');
+        } else {
+          el.setAttribute('aria-label', '호스트 빈 자리');
+        }
       } else if (mine) {
         img = document.createElement('img');
         img.className = 'seat-pet pose-' + ME.pose;
@@ -1772,13 +1861,14 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
         img.alt = ME.nickname + ' 하다 (' + POSE_LABEL[ME.pose] + ')';
         img.width = 222; img.height = 280;
         el.appendChild(img);
+        el.appendChild(itemEl(s, ME.pose));
         var tag = document.createElement('span');
         tag.className = 'seat-tag mine';
         tag.textContent = ME.nickname;
         el.appendChild(tag);
         el.setAttribute('aria-label', ME.nickname + ' 게스트 자리 (' + COLOR_NAME[ME.color] + ' 하다 · ' + POSE_LABEL[ME.pose] + ')');
       } else {
-        /* 빈 자리 — 이름표를 띄우지 않는다 (방 그림 위를 가리지 않게). 접근성 이름만 둔다 */
+        /* 빈 자리 — 이름표도 책상 위 아이템도 없다 (방 그림 위를 가리지 않게). 접근성 이름만 둔다 */
         el.setAttribute('aria-label', '게스트 빈 자리');
       }
       if (s.flip) el.classList.add('flip');
@@ -2852,6 +2942,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       }
       /* 자리를 알리는 신호도 이제 Firestore 로 보낼 수 있다 */
       presSync();
+      hostWatch();
       /* 게스트 로그인은 이 탭 안에서만 유지한다(SESSION) — 같은 브라우저의 관리자 페이지가
          게스트 계정으로 호스트 기록을 동기화하는 일이 없도록, 로그인 상태를 탭 밖으로 남기지 않는다. */
       applySessionPersistence();
@@ -3088,6 +3179,22 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     if (PRES.ready) presBeat();
     else if (ME.nickname) presStart();
   }
+  /* 호스트 자리 읽기 — 게스트가 Firestore 를 읽을 수 있으면 `rooms/online/seats/0` 한 칸만 본다.
+     읽기가 막혀 있으면 같은 브라우저의 BroadcastChannel 신호만으로 보여 준다. */
+  function hostWatch() {
+    if (HOST.unsub || !cloud.db || !window.firebase || !firebase.firestore) return false;
+    var ref;
+    try { ref = cloud.db.collection('rooms').doc('online').collection('seats').doc('0'); }
+    catch (e) { return false; }
+    try {
+      HOST.unsub = ref.onSnapshot(function (snap) {
+        var d = snap && typeof snap.data === 'function' ? snap.data() : null;
+        if (!d) { hostClear(); return; }
+        hostApply(d);
+      }, function () {});
+      return true;
+    } catch (e) { return false; }
+  }
   document.addEventListener('visibilitychange', function () {
     if (PRES.ready && !document.hidden) presBeat();
   });
@@ -3120,6 +3227,8 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   setInterval(function () {
     paintWork();
   }, 60000);
+  /* 호스트가 자리를 비우면(신호 10분 끊김) 1번 자리도 빈 자리로 */
+  setInterval(function () { if (HOST.entry && !hostFresh()) hostClear(); }, 30000);
 
   /* 확인용 훅 (테스트에서만 씀) */
   window.__guest = {
@@ -3146,6 +3255,21 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           pose: (function (s) { var m = /-(tablet|laptop|coffee)\.png$/.exec(s || ''); return m ? m[1] : ''; })(img ? img.getAttribute('src') : ''),
           anim: img ? (getComputedStyle(img).animationName || 'none') : ''
         };
+      });
+    },
+    /* 호스트 자리 — 호스트 화면이 열려 있는 동안에만 참 */
+    host: function () {
+      var h = hostFresh();
+      return { on: !!h, pose: h ? h.pose : '', at: h ? h.at : 0, watched: !!HOST.unsub };
+    },
+    /* 책상 위 아이템 — 자리마다 상태에 맞는 아이템이 있는지 */
+    items: function () {
+      return Array.prototype.map.call(document.querySelectorAll('.seat'), function (el) {
+        var it = el.querySelector('.seat-item');
+        return { seat: Number(el.getAttribute('data-seat')),
+                 file: it ? String(it.getAttribute('src') || '').split('/').pop() : '',
+                 style: it ? el.querySelector('.seat-item').getAttribute('style') : '',
+                 flip: el.classList.contains('flip') };
       });
     },
     timer: function () {

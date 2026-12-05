@@ -489,14 +489,6 @@ h1,h2,p{margin:0}
   font-style:normal;font-size:9px;font-weight:800;line-height:1;
 }
 .room-tab .n[hidden]{display:none}
-.room-link{
-  padding:4px 8px;line-height:1;
-  border-radius:999px;background:rgba(253,251,244,.9);
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 3px 8px -4px rgba(43,58,35,.55);
-  font-size:9.5px;font-weight:700;color:var(--sage-700);white-space:nowrap;
-}
-.room-link:hover{color:var(--accent-deep);background:#fff}
 .room-solo[hidden],.room-online[hidden]{display:none}
 
 /* 온라인 6인실 — 게스트 페이지와 같은 방 그림(1402:1122)과 6개 자리 */
@@ -526,7 +518,9 @@ h1,h2,p{margin:0}
 .seat-pet.pose-tablet{animation:petTablet 3.6s ease-in-out infinite}
 .seat-pet.pose-laptop{animation:petLaptop 1.9s ease-in-out infinite}
 .seat-pet.pose-coffee{animation:petCoffee 6.4s ease-in-out infinite}
-.seat-pet.host-pet{animation:petTabletSoft 5.6s ease-in-out infinite}
+.seat-pet.host-pet.pose-tablet{animation:petTabletSoft 5.6s ease-in-out infinite}
+.seat-pet.host-pet.pose-laptop{animation-duration:2.6s}
+.seat-pet.host-pet.pose-coffee{animation-duration:7.4s}
 @keyframes petTablet{
   0%,100%{transform:translateX(-50%) scaleX(var(--flip)) translateY(0) rotate(0deg)}
   26%{transform:translateX(-50%) scaleX(var(--flip)) translateY(-3px) rotate(-.9deg)}
@@ -570,6 +564,35 @@ h1,h2,p{margin:0}
 }
 .seat-tag.guest{background:var(--tint);border:1px solid #8FAE8C;color:var(--ink-sage);font-weight:800}
 .seat-tag.host{background:rgba(253,251,244,.86);border:1px dashed rgba(120,110,95,.34);color:var(--faint-3);letter-spacing:.02em}
+/* 책상 위 아이템 — 앉은 사람의 상태에 맞춰 그 자리 책상 위에만 (빈 자리에는 없다) */
+.seat-item{
+  position:absolute;left:var(--ix);bottom:calc(100% - var(--iy));
+  width:var(--iw);height:auto;display:block;z-index:3;
+  --iflip:1;
+  transform:translateX(-50%) scaleX(var(--iflip));
+  filter:drop-shadow(0 2px 2px rgba(60,50,40,.16));
+  pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+.seat.flip .seat-item{--iflip:-1}
+
+/* 호스트 하다 — 상태 3종 고르기 (온라인 6인실 방 아래) */
+.room-pose{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 2px 0}
+.pose-label{font-size:9.5px;font-weight:800;color:var(--mute-2);letter-spacing:.02em;margin-right:2px}
+.pose-chip{
+  height:23px;padding:0 9px;border-radius:999px;
+  border:1px dashed var(--dash);background:var(--paper);
+  font:inherit;font-size:10px;font-weight:700;line-height:1;color:var(--mute);white-space:nowrap;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.pose-chip:hover{background:var(--tint);border-color:#8FAE8C;color:var(--ink-sage)}
+.pose-chip.is-on{border:1px solid #8FAE8C;background:var(--tint);color:var(--ink-sage);font-weight:800}
+.pose-chip .ic{margin-right:3px}
+@media (max-width:520px){
+  .pose-label{flex:0 0 100%;margin:0 0 1px}
+  .room-pose{gap:4px;margin-top:6px}
+  .pose-chip{padding:0 7px;font-size:9.5px;height:22px}
+}
 
 /* 접속 현황 — 방 아래 한 줄 + 손님 배지 */
 .online-foot{margin:8px 2px 0}
@@ -1313,7 +1336,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
               <button class="room-tab is-on" id="viewSolo" type="button" role="tab" aria-selected="true" data-view="solo">내 1인실</button>
               <button class="room-tab" id="viewOnline" type="button" role="tab" aria-selected="false" data-view="online">온라인 6인실<i class="n" id="roomCount" hidden>0</i></button>
             </div>
-            <a class="room-link" href="../" target="_blank" rel="noopener" aria-label="방구석 작업실 온라인 게스트 페이지 새 창으로 열기">온라인 방 열기 ↗</a>
           </div>
 
           <div class="room-solo" id="roomSolo">
@@ -1335,10 +1357,16 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
           <div class="room-online" id="roomOnline" hidden>
             <div class="room room6">
               <img class="room-img" src="../assets/room-6seat.webp" width="1402" height="1122"
-                   alt="온라인 6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 노트북 여섯 대가 놓여 있고, 왼쪽 창가 첫 자리는 호스트, 나머지 다섯 자리에 접속 중인 손님이 앉아 있다">
+                   alt="온라인 6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 빈 책상 여섯 자리가 있고, 왼쪽 창가 첫 자리는 호스트, 나머지 다섯 자리에 접속 중인 손님이 앉는다">
               <div class="seats" id="onlineSeats" aria-label="온라인 6인실 자리"></div>
               <img class="room-fore" src="../assets/room-6seat-fore.webp" width="1402" height="1122"
                    alt="" aria-hidden="true" draggable="false">
+            </div>
+            <div class="room-pose" id="hostPose" role="group" aria-label="호스트 하다 상태 고르기">
+              <span class="pose-label">호스트 하다</span>
+              <button class="pose-chip is-on" type="button" data-pose="tablet" aria-pressed="true" aria-label="작업 - 태블릿" title="작업 - 태블릿"><span class="ic" aria-hidden="true">✏️</span>작업 - 태블릿</button>
+              <button class="pose-chip" type="button" data-pose="laptop" aria-pressed="false" aria-label="작업 - 노트북" title="작업 - 노트북"><span class="ic" aria-hidden="true">💻</span>작업 - 노트북</button>
+              <button class="pose-chip" type="button" data-pose="coffee" aria-pressed="false" aria-label="휴식 - 커피 마시기" title="휴식 - 커피 마시기"><span class="ic" aria-hidden="true">☕</span>휴식 - 커피 마시기</button>
             </div>
             <div class="online-foot">
               <p class="online-count"><b id="onlineCount">접속 중 0명</b><span id="onlineHint">손님이 앉으면 여기에 바로 보여요</span></p>
@@ -4342,6 +4370,43 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     if (window.ROOM_PET_DATA && window.ROOM_PET_DATA[k]) return window.ROOM_PET_DATA[k];
     return ROOM_PET_BASE + k + '.png';
   }
+  /* 책상 위 아이템 — 앉은 사람의 상태에 맞춰 그 자리 책상 위에만 놓는다(빈 자리에는 없다).
+     w = 방 폭 대비 %, drop = 자리 아래끝(--y)에서 책상 앞쪽으로 더 내린 %, dx = 방 가운데 쪽으로 민 % */
+  var ROOM_ITEMS = {
+    tablet: { file: 'item-tablet', w: 8.4, drop: 2.2 },
+    laptop: { file: 'item-laptop', w: 9.2, drop: 2.0 },
+    coffee: { file: 'item-coffee', w: 5.6, drop: 2.6 }
+  };
+  var ROOM_ITEM_BASE = '../assets/guest/';
+  function roomItemSrc(pose) {
+    var k = (ROOM_ITEMS[pose] || ROOM_ITEMS.tablet).file;
+    if (window.ROOM_ITEM_DATA && window.ROOM_ITEM_DATA[k]) return window.ROOM_ITEM_DATA[k];
+    return ROOM_ITEM_BASE + k + '.png';
+  }
+  function roomItemStyle(s, pose) {
+    var it = ROOM_ITEMS[pose] || ROOM_ITEMS.tablet;
+    var dx = s.flip ? -2.0 : 2.0;
+    return '--ix:' + (s.x + dx).toFixed(2) + '%;--iy:' + (s.y + it.drop).toFixed(2) + '%;--iw:' + it.w + '%';
+  }
+  function roomItemHtml(s, pose) {
+    return '<img class="seat-item" src="' + roomItemSrc(pose) + '" alt="" aria-hidden="true" draggable="false"' +
+           ' style="' + roomItemStyle(s, pose) + '">';
+  }
+
+  /* ---------- 호스트 자리(0번) — 이 화면을 열어 둔 동안에만 앉아 있다 ----------
+     게스트와 같은 방식으로 `rooms/online/seats/0` 문서와 BroadcastChannel 로 알리고 1분마다 다시 알린다.
+     창을 닫으면(pagehide·beforeunload) 문서를 지운다. Firestore 규칙이 seat 0·color 'host' 를 아직
+     허용하지 않으면(permission-denied) 같은 브라우저 신호로만 동작하고 안내 문구로 알린다. */
+  var HOST_POSES = ['tablet', 'laptop', 'coffee'];
+  var HOST_POSE_LABEL = { tablet: '작업 - 태블릿', laptop: '작업 - 노트북', coffee: '휴식 - 커피 마시기' };
+  var hostPose = store.get('hostPose', 'tablet');
+  if (HOST_POSES.indexOf(hostPose) < 0) hostPose = 'tablet';
+  var HOST = { booth: null, timer: null, mode: 'local', denied: false, beats: 0, lastAt: '', on: true };
+  function hostDoc() {
+    if (!cloud.db || !window.firebase || !firebase.firestore) return null;
+    try { return cloud.db.collection('rooms').doc('online').collection('seats').doc('0'); }
+    catch (e) { return null; }
+  }
 
   var roomView = store.get('roomview', 'solo');
   if (roomView !== 'online') roomView = 'solo';
@@ -4407,6 +4472,7 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
   }
   function presNote() {
     if (!syncHttp()) return '이 파일에서는 같은 브라우저 창에서만 보여요 — 배포 주소에서는 실시간으로 보여요';
+    if (HOST.denied) return 'Firestore 규칙이 호스트 자리(rooms/online/seats/0)를 막고 있어 같은 브라우저에서만 보여요';
     if (pres.mode === 'live') return '실시간 연결됨 · 다른 기기에서 앉은 손님도 바로 보여요';
     if (pres.mode === 'denied') return 'Firestore 규칙에 rooms/online 이 없어 같은 브라우저에서만 보여요';
     if (pres.mode === 'offline') return '연결이 끊겨 같은 브라우저에서만 보여요';
@@ -4416,7 +4482,7 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
   }
   function paintSeats(bySeat) {
     if (!onlineSeatsEl) return;
-    var sig = ROOM_SEATS.map(function (s, i) {
+    var sig = 'host:' + hostPose + '|' + ROOM_SEATS.map(function (s, i) {
       var e = bySeat[i];
       return e ? i + ':' + e.id + ':' + e.nickname + ':' + e.color + ':' + e.pose : i + ':-';
     }).join('|');
@@ -4426,17 +4492,20 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     ROOM_SEATS.forEach(function (s, i) {
       var e = bySeat[i];
       var label;
-      if (s.host) label = '호스트 자리';
+      if (s.host) label = '호스트 자리 (' + HOST_POSE_LABEL[hostPose] + ')';
       else if (e) label = e.nickname + ' 손님 자리 (' + ROOM_COLOR_NAME[e.color] + ' 하다 · ' + ROOM_POSE_LABEL[e.pose] + ')';
       else label = '게스트 빈 자리';
       html += '<div class="seat' + (s.flip ? ' flip' : '') + '" data-seat="' + i + '" aria-label="' + escHtml(label) + '"' +
               ' style="--x:' + s.x + '%;--y:' + s.y + '%;--h:' + ROOM_PET_H + '%">';
       if (s.host) {
-        html += '<img class="seat-pet host-pet" src="' + roomPet('host', 'tablet') + '" width="222" height="280" alt="호스트 하늘색 하다">' +
+        /* 호스트는 이 화면을 열어 둔 동안 언제나 1번 자리에 — 고른 상태·모션·책상 아이템까지 */
+        html += '<img class="seat-pet host-pet pose-' + hostPose + '" src="' + roomPet('host', hostPose) + '" width="222" height="280" alt="호스트 하늘색 하다 (' + HOST_POSE_LABEL[hostPose] + ')">' +
+                roomItemHtml(s, hostPose) +
                 '<span class="seat-tag host">호스트</span>';
       } else if (e) {
         html += '<img class="seat-pet pose-' + e.pose + '" src="' + roomPet(e.color, e.pose) + '" width="222" height="280" alt="' +
                 escHtml(e.nickname) + ' 하다 (' + ROOM_POSE_LABEL[e.pose] + ')">' +
+                roomItemHtml(s, e.pose) +
                 '<span class="seat-tag guest">' + escHtml(e.nickname) + '</span>';
       }
       html += '</div>';
@@ -4497,20 +4566,76 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       return false;
     }
   }
+  /* 호스트 자리 신호 — 1분마다 `rooms/online/seats/0` + BroadcastChannel */
+  function hostBeat() {
+    HOST.on = true;
+    HOST.beats += 1;
+    var at = new Date().toISOString();
+    HOST.lastAt = at;
+    if (HOST.booth) {
+      try {
+        HOST.booth.postMessage({ type: 'presence', clientId: cloud.clientId, seat: 0, nickname: '호스트',
+                                 color: 'host', pose: hostPose, at: at, app: 'room9rock-studio-host/1' });
+      } catch (e) {}
+    }
+    if (HOST.denied) return;
+    var ref = hostDoc();
+    if (!ref) return;
+    var data = { seat: 0, nickname: '호스트', color: 'host', pose: hostPose,
+                 clientId: cloud.clientId, at: at, app: 'room9rock-studio-host/1' };
+    try { data.onlineAt = firebase.firestore.FieldValue.serverTimestamp(); } catch (e) {}
+    try {
+      ref.set(data).then(function () {
+        if (HOST.mode !== 'live') { HOST.mode = 'live'; paintOnline(); }
+      }, function (err) {
+        /* 규칙이 seat 0·color 'host' 를 막고 있으면 같은 브라우저 신호로만 알린다 */
+        HOST.mode = cloudIsDenied(err) ? 'denied' : 'offline';
+        if (HOST.mode === 'denied') HOST.denied = true;
+        paintOnline();
+      });
+    } catch (e) { HOST.mode = 'local'; }
+  }
+  function hostStop() {
+    if (HOST.timer) { clearInterval(HOST.timer); HOST.timer = null; }
+    var at = new Date().toISOString();
+    if (HOST.booth) {
+      try { HOST.booth.postMessage({ type: 'leave', clientId: cloud.clientId, seat: 0, at: at }); } catch (e) {}
+    }
+    HOST.on = false;
+    if (HOST.denied) return;
+    var ref = hostDoc();
+    if (ref) { try { ref.delete().then(null, function () {}); } catch (e) {} }
+  }
+  function hostStart() {
+    if (!HOST.booth) {
+      try {
+        if ('BroadcastChannel' in window) {
+          HOST.booth = new BroadcastChannel(ROOM_BC);
+          HOST.booth.onmessage = function (ev) {
+            var d = ev.data || {};
+            /* 손님이 "나 여기 있어" 하면 내 자리를 바로 다시 알린다 */
+            if (d.type === 'hello') { hostBeat(); return; }
+            if (d.type === 'leave' && Number(d.seat) === 0) return;
+            presMessage(d);
+          };
+        }
+      } catch (e) { HOST.booth = null; }
+    }
+    if (!HOST.timer) HOST.timer = setInterval(hostBeat, 60000);
+    hostBeat();
+  }
   function presStart() {
     if (!pres.started) {
       pres.started = true;
-      try {
-        if ('BroadcastChannel' in window) {
-          pres.booth = new BroadcastChannel(ROOM_BC);
-          pres.booth.onmessage = function (ev) { presMessage(ev.data || {}); };
-          /* 이미 열려 있는 손님 창에 "호스트가 방을 열었다"고 알려 자리를 다시 받는다 */
-          pres.booth.postMessage({ type: 'hello', from: 'host' });
-        }
-      } catch (e) { pres.booth = null; }
+      hostStart();
+      if (HOST.booth) {
+        /* 이미 열려 있는 손님 창에 "호스트가 방을 열었다"고 알려 자리를 다시 받는다 */
+        try { HOST.booth.postMessage({ type: 'hello', from: 'host' }); } catch (e) {}
+      }
       pres.timer = setInterval(paintOnline, 30000);
     }
     presFirestore();
+    hostBeat();
   }
   function paintRoomView() {
     var online = roomView === 'online';
@@ -4539,6 +4664,37 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       if (v === 'online' && roomView === 'online') toast('온라인 6인실 — 지금 앉아 있는 손님을 보여 줄게요');
     });
   });
+
+  /* 호스트도 상태 3종을 고를 수 있다 — 고르면 곜바로 호스트 자리(포즈·모션·책상 아이템)와 자리 신호에 반영 */
+  var hostPoseBar = $('#hostPose');
+  var hostPoseChips = hostPoseBar ? Array.prototype.slice.call(hostPoseBar.querySelectorAll('[data-pose]')) : [];
+  function paintHostPose() {
+    hostPoseChips.forEach(function (b) {
+      var on = b.getAttribute('data-pose') === hostPose;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  if (hostPoseBar) {
+    hostPoseBar.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-pose]') : null;
+      if (!btn) return;
+      var next = btn.getAttribute('data-pose');
+      if (HOST_POSES.indexOf(next) < 0 || next === hostPose) return;
+      hostPose = next;
+      store.setLocal('hostPose', hostPose);
+      paintHostPose();
+      pres.sig = '';          /* 자리 그림을 다시 그린다 (호스트 포즈·아이템) */
+      paintOnline();
+      hostBeat();
+      toast('내 하다 — ' + HOST_POSE_LABEL[hostPose]);
+    });
+  }
+  paintHostPose();
+
+  /* 창을 닫으면 호스트 자리도 비운다 (게스트와 같은 방식) */
+  window.addEventListener('pagehide', hostStop);
+  window.addEventListener('beforeunload', hostStop);
 
   /* 확인용 훅 (테스트에서만 씀) */
   window.__studio = {
@@ -4580,12 +4736,24 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       return {
         view: roomView, mode: pres.mode, count: presAll().length,
         note: onlineNoteEl ? onlineNoteEl.textContent : '',
+        hostPose: hostPose,
+        host: { mode: HOST.mode, denied: HOST.denied, doc: 'rooms/online/seats/0',
+                beats: HOST.beats, lastAt: HOST.lastAt },
+        hostChips: hostPoseChips.map(function (b) {
+          return { pose: b.getAttribute('data-pose'), on: b.getAttribute('aria-pressed') === 'true',
+                   label: b.textContent.trim() };
+        }),
         guests: presAll().map(function (e) { return { seat: e.seat, nickname: e.nickname, color: e.color, pose: e.pose }; }),
         seats: Array.prototype.map.call(document.querySelectorAll('#onlineSeats .seat'), function (el) {
           var img = el.querySelector('img');
+          var item = el.querySelector('.seat-item');
+          var isrc = item ? String(item.getAttribute('src') || '') : '';
           return { seat: Number(el.getAttribute('data-seat')), host: !!el.querySelector('.seat-tag.host'),
                    tag: el.querySelector('.seat-tag') ? el.querySelector('.seat-tag').textContent : '',
                    src: img ? img.getAttribute('src') : '',
+                   item: isrc.indexOf('data:') === 0 ? 'data' : isrc.split('/').pop(),
+                   itemSrc: isrc,
+                   flip: el.classList.contains('flip'),
                    anim: img ? (getComputedStyle(img).animationName || 'none') : '' };
         })
       };
@@ -4615,11 +4783,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
   requestAnimationFrame(fxRefresh);
   paintRoomView();
   presStart();
-  /* 단독 HTML(file://)에는 게스트 페이지가 없다 — 그 링크만 감춘다 */
-  if (!syncHttp()) {
-    var roomLinkEl = $('.room-link');
-    if (roomLinkEl) roomLinkEl.hidden = true;
-  }
 
   /* 구글 로그인 — 배포된 주소에서만. file:// 단독 파일은 지금처럼 혼자(localStorage) 동작 */
   if (syncHttp() && syncBtn) {
