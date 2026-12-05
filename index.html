@@ -1350,7 +1350,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           <span class="pose-label">내 하다</span>
           <button class="pose-chip is-on" type="button" data-pose="tablet" aria-pressed="true" aria-label="작업 - 태블릿" title="작업 - 태블릿"><span class="ic" aria-hidden="true">✏️</span>작업 - 태블릿</button>
           <button class="pose-chip" type="button" data-pose="laptop" aria-pressed="false" aria-label="작업 - 노트북" title="작업 - 노트북"><span class="ic" aria-hidden="true">💻</span>작업 - 노트북</button>
-          <button class="pose-chip" type="button" data-pose="coffee" aria-pressed="false" aria-label="휴식" title="휴식"><span class="ic" aria-hidden="true">☕</span>휴식</button>
+          <button class="pose-chip" type="button" data-pose="coffee" aria-pressed="false" aria-label="휴식 - 커피 마시기" title="휴식 - 커피 마시기"><span class="ic" aria-hidden="true">☕</span>휴식 - 커피 마시기</button>
         </div>
         <p class="room-foot"><span class="foot-seats">호스트 자리 하나 · 게스트 자리 다섯 개 · </span>창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인</p>
       </section>
@@ -1697,7 +1697,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   var COLOR_NAME = { yellow: '노랑', green: '초록', pink: '분홍', purple: '보라', peach: '살구' };
   /* 내 하다 상태 3종 — tablet(작업 - 태블릿) 이 기본. 자산은 hada-{색}-{상태}.png */
   var POSES = ['tablet', 'laptop', 'coffee'];
-  var POSE_LABEL = { tablet: '작업 - 태블릿', laptop: '작업 - 노트북', coffee: '휴식' };
+  var POSE_LABEL = { tablet: '작업 - 태블릿', laptop: '작업 - 노트북', coffee: '휴식 - 커피 마시기' };
   function isPose(p) { return POSES.indexOf(p) >= 0; }
   function petSrc(color, pose) {
     return 'assets/guest/hada-' + (color || 'host') + '-' + (isPose(pose) ? pose : 'tablet') + '.png';
