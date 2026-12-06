@@ -342,7 +342,7 @@ h1,h2,p{margin:0}
 }
 .block{min-width:0}
 /* 모바일: wrapper 는 레이아웃만 벗고 한 줄로 —
-   방 전환 → 방 → 환경음 → 출석 → 달력 → 메모 → 뽀모도로 → 시간표 */
+   방 전환 → 방 → 환경음 → 출석 → 달력 → 시간표 → 스톱워치 */
 .board{display:grid;grid-template-columns:minmax(0,1fr)}
 .col-l,.col-c,.col-r{display:contents}
 .b-view{order:1}
@@ -350,8 +350,8 @@ h1,h2,p{margin:0}
 .b-mixer{order:3}
 .b-attend{order:4}
 .b-calendar{order:5}
-.b-stop{order:7}
-.b-schedule{order:8}
+.b-schedule{order:7}
+.b-stop{order:8}
 .b-room,.b-mixer,.b-attend,.b-calendar,.b-stop,.b-schedule{
   margin-top:13px;padding-top:13px;border-top:1px dashed var(--dash-2);
 }
@@ -713,7 +713,19 @@ h1,h2,p{margin:0}
 .sw-list{list-style:none;margin:3px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:44px;overflow-y:auto}
 .sw-list:empty{display:none}
 .sw-item{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--mute);min-width:0}
-.sw-item .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
+.sw-item .nm{
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink-soft);font:inherit;font-size:9px;text-align:left;
+  border:0;border-radius:4px;background:transparent;padding:0 2px;margin:0 0 0 -2px;cursor:text;
+}
+.sw-item .nm:hover{background:#F4F1E4;color:var(--ink-hover)}
+.sw-item .nm:focus-visible{outline:1px dashed var(--dash);outline-offset:0}
+.sw-item .nm-edit{
+  flex:1 1 auto;min-width:0;width:0;height:15px;padding:0 3px;
+  border:1px solid #8FAE8C;border-radius:4px;background:#fff;
+  font:inherit;font-size:9px;color:var(--ink-strong);outline:none;
+  box-shadow:0 0 0 2px rgba(var(--sage-rgb),.14);
+}
 .sw-item .tm{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent-deep)}
 .sw-item .x{
   width:13px;height:13px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -1003,7 +1015,7 @@ h1,h2,p{margin:0}
   }
   .col-r{display:flex;flex-direction:column;padding-left:15px}
   .b-room,.b-attend,.b-calendar,.b-stop,.b-schedule,.b-mixer{order:1}
-  .b-attend,.b-room,.b-stop{border-top:0;margin-top:0;padding-top:0}
+  .b-attend,.b-room,.b-schedule{border-top:0;margin-top:0;padding-top:0}
   /* 왼쪽 열 — 출퇴근 기록장(버튼 + 주 이동 + 7줄)이 한 칸 길어진 만큼 달력 주위 틈을 줄인다 */
   .b-calendar{margin-top:6px;padding-top:8px}
   .b-view{margin-bottom:6px}
@@ -1262,6 +1274,26 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       </div>
 
       <div class="col-r">
+        <!-- 일일 시간표 -->
+        <section class="block b-schedule" id="schedule">
+          <div class="sec-head">
+            <h2>일일 시간표</h2>
+            <span class="meta">하루 계획</span>
+          </div>
+          <div class="sched">
+            <div class="wheel">
+              <svg id="wheelSvg" viewBox="0 0 260 260" role="img" aria-label="24시간 일일 시간표"></svg>
+              <div class="wheel-center" id="wheelCenter"><b>24</b><span>계획을 채워보세요</span></div>
+            </div>
+            <div class="brush-row" id="brushRow" role="group" aria-label="시간표 색 고르기"></div>
+            <p class="sched-legend" id="schedLegend">아직 계획한 시간이 없어요</p>
+            <div class="sched-foot">
+              <span class="tiny">칸을 눌러 하루 계획을 채워요</span>
+              <button class="link" id="schedClear" type="button">전체 지우기</button>
+            </div>
+          </div>
+        </section>
+
         <!-- 스톱워치 · 계획 vs 실제 -->
         <section class="block b-stop" id="stopwatch">
           <div class="sec-head">
@@ -1289,25 +1321,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
           </div>
         </section>
 
-        <!-- 일일 시간표 -->
-        <section class="block b-schedule" id="schedule">
-          <div class="sec-head">
-            <h2>일일 시간표</h2>
-            <span class="meta">하루 계획</span>
-          </div>
-          <div class="sched">
-            <div class="wheel">
-              <svg id="wheelSvg" viewBox="0 0 260 260" role="img" aria-label="24시간 일일 시간표"></svg>
-              <div class="wheel-center" id="wheelCenter"><b>24</b><span>계획을 채워보세요</span></div>
-            </div>
-            <div class="brush-row" id="brushRow" role="group" aria-label="시간표 색 고르기"></div>
-            <p class="sched-legend" id="schedLegend">아직 계획한 시간이 없어요</p>
-            <div class="sched-foot">
-              <span class="tiny">칸을 눌러 하루 계획을 채워요</span>
-              <button class="link" id="schedClear" type="button">전체 지우기</button>
-            </div>
-          </div>
-        </section>
       </div>
     </div>
   </main>
@@ -2544,7 +2557,9 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     swListEl.innerHTML = recs.slice().reverse().map(function (r) {
       var nm = escHtml(r.name || '작업');
       var spent = r.ms < 60000 ? Math.max(1, Math.round(r.ms / 1000)) + '초' : fmtDur(r.ms / 60000);
-      return '<li class="sw-item"><span class="nm" title="' + escHtml(r.at || '') + ' ' + nm + '">' + nm + '</span>' +
+      return '<li class="sw-item"><button class="nm" type="button" data-ren="' + escHtml(r.id) +
+        '" data-at="' + escHtml(r.at || '') + '" title="' + escHtml((r.at || '') + ' ' + (r.name || '작업')) +
+        ' · 눌러서 이름 고치기" aria-label="' + nm + ' — 이름 고치기">' + nm + '</button>' +
         '<span class="tm">' + spent + '</span>' +
         '<button class="x" type="button" data-del="' + escHtml(r.id) + '" aria-label="' + nm +
         ' 기록 지우기" title="기록 지우기">×</button></li>';
@@ -2622,6 +2637,68 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     if (ev.key === 'Enter') { ev.preventDefault(); swNameEl.blur(); }
   });
 
+  /* ---------- 기록 이름 바로 고치기 ----------
+     목록의 이름을 누르면 그 자리에서 작은 입력창이 된다.
+     Enter 또는 바깥(포커스 아웃) = 저장, Esc = 취소, 최대 16자, 빈 값이면 원래 이름 그대로.
+     저장하면 localStorage 와 클라우드(planners/{uid}/state/studio)에 함께 남는다. */
+  var swEditing = null;
+
+  function swRenameRecord(id, name) {
+    for (var i = 0; i < actual.length; i++) {
+      if (actual[i].id !== id) continue;
+      actual[i].name = name;
+      /* 어느 기기의 이름이 더 최근인지 — mergeState 가 같은 id 의 기록을 합칠 때 본다 */
+      actual[i].upd = new Date().toISOString();
+      store.set('actual', actual);   /* localStorage + 클라우드(1초 묶어서) */
+      return actual[i];
+    }
+    return null;
+  }
+
+  function swFinishRename(edit, save, refocus) {
+    if (!edit || edit.done) return;
+    edit.done = true;
+    if (swEditing === edit) swEditing = null;
+    var name = String(edit.input.value || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!name) name = edit.name;    /* 빈 값이면 기본값(원래 이름) 유지 */
+    if (save && name !== edit.name) {
+      var rec = swRenameRecord(edit.id, name);
+      if (rec) {
+        edit.btn.textContent = name;
+        edit.btn.title = (edit.at ? edit.at + ' ' : '') + name + ' · 눌러서 이름 고치기';
+        edit.btn.setAttribute('aria-label', name + ' — 이름 고치기');
+        var x = edit.li.querySelector('.x');
+        if (x) x.setAttribute('aria-label', name + ' 기록 지우기');
+        toast('기록 이름을 「' + name + '」 로 바꿨어요');
+      }
+    }
+    if (edit.input.parentNode) edit.input.parentNode.replaceChild(edit.btn, edit.input);
+    if (refocus) { try { edit.btn.focus(); } catch (e) {} }
+  }
+
+  function swStartRename(btn) {
+    if (swEditing) swFinishRename(swEditing, true);
+    var li = btn.parentNode;
+    if (!li || !btn.getAttribute('data-ren')) return;
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'nm-edit';
+    input.maxLength = 16;
+    input.value = btn.textContent;
+    input.setAttribute('aria-label', '기록 이름 수정 — Enter 저장, Esc 취소');
+    var edit = { id: btn.getAttribute('data-ren'), name: btn.textContent,
+                 at: btn.getAttribute('data-at') || '', input: input, btn: btn, li: li, done: false };
+    li.replaceChild(input, btn);
+    swEditing = edit;
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); swFinishRename(edit, true, true); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); swFinishRename(edit, false); }
+    });
+    input.addEventListener('blur', function () { swFinishRename(edit, true); });
+    input.focus();
+    try { input.select(); } catch (e) {}
+  }
+
   /* 기록 하나 지우기 — × 를 한 번 누르면 확인 상태, 한 번 더 누르면 지운다 */
   var swDelArmed = '';
   var swDelTimer = null;
@@ -2633,6 +2710,8 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     });
   }
   swListEl.addEventListener('click', function (ev) {
+    var nmBtn = ev.target.closest ? ev.target.closest('.nm') : null;
+    if (nmBtn && nmBtn.tagName === 'BUTTON') { swStartRename(nmBtn); return; }
     var b = ev.target.closest ? ev.target.closest('.x') : null;
     if (!b) return;
     var id = b.getAttribute('data-del');
@@ -3386,6 +3465,36 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     return JSON.stringify(o);
   }
 
+  /* 스톱워치 기록 합치기 — id 로 하나씩 모으고, 이름을 고친 쪽(upd 가 더 최근)의 이름을 남긴다.
+     한쪽에만 있는 기록은 그대로 둔다. */
+  function mergeActual(base, incoming) {
+    var recs = [], byId = {};
+    function clean(r) {
+      if (!r || typeof r.id !== 'string' || typeof r.date !== 'string' ||
+          typeof r.name !== 'string' || !(Number(r.ms) > 0)) return null;
+      var o = { id: r.id, date: r.date, name: String(r.name).slice(0, 16),
+                ms: Number(r.ms), at: String(r.at || '') };
+      if (typeof r.upd === 'string' && r.upd) o.upd = r.upd;
+      return o;
+    }
+    function eat(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (raw) {
+        var r = clean(raw);
+        if (!r) return;
+        var cur = byId[r.id];
+        if (!cur) { byId[r.id] = r; recs.push(r); return; }
+        if ((r.upd || '') > (cur.upd || '')) {
+          cur.name = r.name;
+          if (r.upd) cur.upd = r.upd;
+        }
+      });
+    }
+    eat(base);
+    eat(incoming);
+    return recs;
+  }
+
   /* 로컬과 클라우드를 합친다 — 어느 쪽도 지우지 않고, 쌓이는 기록은 합집합.
      취향 설정(낮밤·계절·시간표·브러시·프리셋·세션·믹서)은 더 최근에 바뀐 쪽을 쓴다. */
   function mergeState(local, remote) {
@@ -3434,17 +3543,7 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       .slice(-WORK_LIMIT);
 
     /* 스톱워치 기록 — id 로 합치고 오래된 것부터 자른다 */
-    var recs = [], ids = {};
-    [older.actual, newer.actual].forEach(function (list) {
-      if (!Array.isArray(list)) return;
-      list.forEach(function (r) {
-        if (!r || typeof r.id !== 'string' || typeof r.date !== 'string' ||
-            typeof r.name !== 'string' || !(Number(r.ms) > 0) || ids[r.id]) return;
-        ids[r.id] = 1;
-        recs.push({ id: r.id, date: r.date, name: String(r.name).slice(0, 16), ms: Number(r.ms), at: String(r.at || '') });
-      });
-    });
-    out.actual = recs.slice(-ACT_LIMIT);
+    out.actual = mergeActual(older.actual, newer.actual).slice(-ACT_LIMIT);
 
     out.savedAt = new Date(Math.max(lt, rt)).toISOString();
     return {
@@ -3514,14 +3613,8 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
         store.set('worklog', worklog);
       }
       if (Array.isArray(st.actual)) {
-        var ids = {}, merged = [];
-        actual.concat(st.actual).forEach(function (r) {
-          if (!r || typeof r.id !== 'string' || typeof r.date !== 'string' ||
-              typeof r.name !== 'string' || !(Number(r.ms) > 0) || ids[r.id]) return;
-          ids[r.id] = 1;
-          merged.push({ id: r.id, date: r.date, name: String(r.name).slice(0, 16), ms: Number(r.ms), at: String(r.at || '') });
-        });
-        actual = merged.slice(-ACT_LIMIT);
+        /* 같은 기록은 이름을 고친 쪽(upd)을 남기고, 이 기기에 있던 순서를 지킨다 */
+        actual = mergeActual(actual, st.actual).slice(-ACT_LIMIT);
         store.set('actual', actual);
       }
       if (st.mix && typeof st.mix === 'object') {
