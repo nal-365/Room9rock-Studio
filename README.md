@@ -8,7 +8,7 @@
 
 **▶ 방구석 작업실 온라인** https://nal-365.github.io/Room9rock-Studio/ — 닉네임만 넣으면 바로 들어가는 온라인 작업실
 (내 자리 캐릭터 · 하다 상태 3종(작업-태블릿/작업-노트북/휴식-커피) · 출퇴근 기록장 · 뽀모도로 · 작업실 환경음) — 기록은 **1회용**(`sessionStorage`)이라
-창을 닫으면 지워지고, 구글 로그인하면 내 계정 `guests/{uid}` 에 남는다. 고른 하다 상태(`pose`)도 함께 저장된다
+창을 닫으면 지워지고, **Google Drive에 연결하면** 내 드라이브의 `room9rock-studio-guest.json` 파일 하나에 남는다. 고른 하다 상태(`pose`)도 함께 저장된다
 **▶ 관리자** https://nal-365.github.io/Room9rock-Studio/my-desk/ — 아래에 적힌 전체 기능(호스트 전용)
 
 위의 첫 문단은 관리자(`my-desk/`) 페이지 설명이다 — 그 기록은 `localStorage`(그리고 로그인하면 Firestore)에 남는다.
@@ -56,7 +56,7 @@ tools/make_guest_smooth.py       # 애플펜슬 든 매끈한 일러스트 하�
                                  #   이마·양옆 털만 HSV로 옮긴다(외곽선·볼·얼굴·손·흰 몸통은 그대로)
 tools/make_guest_seats.py        # (이전) 5인실 방 PNG + 손그림 하다 → room-5seat.webp · 전경 층 (지금은 안 씀)
 tools/test_minihompy.py          # 관리자(my-desk/) Playwright 검증 + 미리보기 스크린샷
-tools/test_guest.py              # 게스트·관리자 분리 검증 (1회용 sessionStorage·창 닫기·옛 키 정리·SESSION 로그인/로그아웃, 두 페이지 동작, 미리보기)
+tools/test_guest.py              # 게스트·관리자 분리 검증 (1회용 sessionStorage·창 닫기·옛 키 정리·Google Drive 연결/해제·`guests/` 쓰기 0, 두 페이지 동작, 미리보기)
 tools/test_standalone.py         # 단독 HTML 검증
 tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 (가짜 SDK 로 끼워서)
 ```
@@ -114,15 +114,16 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 - **뽀모도로** — 25/5 프리셋 + 직접 만든 세트(집중·휴식×반복).
 - **환경음** — 직접 녹음한 타자 소리 켜기/끄기 + 전체 볼륨·음소거.
 - **테마** — 그린 ↔ 하늘 칩(선택은 `guest_minihompy.v1.theme` 에 저장).
-- **기록 유지 로그인(선택)** — `기록 유지를 원한다면 로그인하기`(헤더 `G 로그인` 칩·출퇴근 카드 아래 한 줄·입장 화면 아래 한 줄)로
-  구글 로그인하면 **내 계정의 `guests/{uid}/state/guest` 한 문서**에만 닉네임·색·자리·출퇴근·출석·뽀모도로 횟수를
-  함께 저장한다. 로그인 상태는 **그 탭 안에서만**(`SESSION`, 팝업 직전에도 `setPersistence` 를 다시 걸어 둔다) 유지해, 같은 브라우저의
-  관리자 페이지가 게스트 계정으로 호스트 기록을 동기화하지 않게 한다. 로그인하지 않아도 모든 기능이 그대로 동작한다(이 창에 1회용으로만).
-- **로그아웃** — 메뉴의 `로그아웃`은 구글 로그인을 풀고 **이 창의 1회용 기록(`sessionStorage` · 혹시 남아 있는 `guest_*` localStorage 키)도 비운 뒤 처음(입장) 화면**으로 돌아간다.
-  클라우드 `guests/{uid}` 문서는 그대로 두므로, 다시 로그인하면 닉네임·출퇴근·출석이 그대로 돌아온다.
+- **기록 유지 — Google Drive 연결(선택)** — `기록 유지를 원한다면 Drive 연결하기`(헤더 `G Drive 연결` 칩·출퇴근 카드 아래 한 줄·입장 화면 아래 한 줄)로
+  내 구글 계정을 연결하면(`Google Identity Services` · `drive.file` 권한 하나) **내 Google Drive의 `room9rock-studio-guest.json` 파일 하나**에만
+  닉네임·색·자리·출퇴근·출석·뽀모도로 횟수를 담는다. 앱이 만든 그 파일만 보고(다른 파일·다른 사람 드라이브는 건드리지 않는다),
+  고칠 때마다 같은 파일을 덮어쓰고, 창을 새로 고쳐도 이 탭 안에서(토큰은 `sessionStorage`) 이어서 붙는다.
+  연결하지 않아도 모든 기능이 그대로 동작한다(이 창에 1회용으로만).
+- **연결 해제** — 메뉴의 `연결 해제`는 구글 권한을 풀고(revoke) **이 창의 1회용 기록(`sessionStorage` · 혹시 남아 있는 `guest_*` localStorage 키)도 비운 뒤 처음(입장) 화면**으로 돌아간다.
+  드라이브의 기록 파일은 지우지 않으므로, 다시 연결하면 닉네임·출퇴근·출석이 그대로 돌아온다.
 - **격리 원칙** — 게스트 페이지에는 호스트 저장 키(`minihompy.v1.*`)·호스트 문서(`planners/…/state/studio`)·
-  `/my-desk` 링크가 **한 줄도 없다**. 게스트가 로그인해도 호스트 기록은 읽지도 쓰지도 않는다.
-  (`tools/test_guest.py` 가 심어 둔 호스트 기록이 화면·저장소에서 그대로인지 확인한다.)
+  `/my-desk` 링크가 **한 줄도 없다**. Firestore 에는 방 현황(`rooms/online/seats/{자리}`)만 쓰고 개인 기록은 드라이브 파일 하나에만 둔다.
+  (`tools/test_guest.py` 가 심어 둔 호스트 기록이 화면·저장소에서 그대로인지, `guests/` 경로 쓰기가 0인지 확인한다.)
 
 ### 게스트 기록은 1회용 — 창을 닫으면 지워진다
 
@@ -132,9 +133,12 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
   그리고 이 사이트의 옛 도구 키(`studio_*`·`room9rock_*` 등)는 이름이 달라 손대지 않는다(지울 때도 접두어가 `guest_minihompy.` 인 키만 고른다).
 - 옛 버전이 `localStorage` 에 남긴 `guest_minihompy.*` 기록은 **한 번 이 탭으로 옮겨 오고**(이 탭에 아직 기록이 없으면 통째로) `localStorage` 에서는 지운다 — 업데이트 직후에도 하던 자리에서 이어진다.
 - `sessionStorage` 를 못 쓰는 브라우저(사생활 모드 등)에서는 그 화면 메모리에만 두고, 저장하지 못한다는 안내 없이 그대로 동작한다.
-- 하단 안내도 실제 동작에 맞춘다 — `창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인`.
-- **Firestore 규칙** — 게스트 로그인 저장은 `guests/{uid}` 읽기·쓰기가 허용돼 있어야 한다. 규칙이 없으면
-  페이지는 조용히 `기기 저장` 으로 돌아간다(기록은 계속 이 브라우저에 남는다).
+- 하단 안내도 실제 동작에 맞춘다 — `창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 Drive 연결`.
+- **Google Drive 연결이 막힌 경우** — 드라이브 권한이 없으면 `403` 으로 보고 페이지는 조용히 `기기 저장` 으로 돌아간다
+  (기록은 계속 이 브라우저에 남는다). 연결을 해제·만료(≈1시간)되면 `Drive 연결이 끝났어요` 안내 후 1회용으로 돌아가고,
+  다시 누르면 같은 파일을 그대로 다시 쓴다.
+- **승인된 JavaScript 출처** — GIS 는 그 주소가 Google Cloud 프로젝트의 **승인된 JavaScript 출처**에 있어야 한다
+  (`https://nal-365.github.io`, 로컬 시험은 `http://localhost:포트`). 없으면 연결 창이 열리지 않는다.
 
 ## 화면 (관리자 — `my-desk/`)
 
@@ -178,7 +182,7 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 - **현황은 어떻게 오나** — 게스트 페이지가 자리에 앉으면 `rooms/online/seats/{자리번호}` 한 문서에
   닉네임·색·상태·마지막 신호 시각만 1분마다 남기고(창을 닫으면 `pagehide` 로 지운다), 호스트는 이 컬렉션을
   `onSnapshot` 으로 읽는다. 호스트 자신도 같은 방식으로 `rooms/online/seats/0`(`color: 'host'`)에 앉아 있다고 알리고,
-  창을 닫으면 지운다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(`guests/{uid}`)과
+  창을 닫으면 지운다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(내 Google Drive 파일 하나)과
   호스트 기록(`planners/{uid}/state/studio`)은 건드리지 않는다.
 - **규칙이 없을 때** — Firestore 규칙에 `rooms/online` 이 없으면 같은 브라우저의 다른 탭·창에서 오는
   `BroadcastChannel`(`room9rock-presence`) 신호만으로 보여 주고, 방 아래에 그 사실을 한 줄로 알린다.
@@ -424,6 +428,10 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
 로그인한 뒤 칩을 누르면 구글 주소·저장 상태와 `지금 동기화` / `로그아웃` 메뉴가 열린다.
 로그아웃해도 이 기기의 기록은 그대로 남는다.
 
+> 이 절은 **관리자(`my-desk/`) 화면** 이야기다. 게스트 페이지(`index.html`)는 아무것도 Firestore 에 쌓지 않고
+> **본인 Google Drive 의 `room9rock-studio-guest.json` 파일 하나**에만 기록한다(위 `게스트 6인실` 절 참고 —
+> Firebase Auth 로그인이 아니라 GIS `drive.file` 이고, Firestore 에는 방 현황만 쓴다).
+
 > GitHub Pages 도메인(`nal-365.github.io`)이 Firebase 콘솔의 **승인된 도메인**에 있어야 팝업 로그인이 된다
 > (플래너·서재가 같은 주소로 돌고 있으니 이미 등록돼 있을 가능성이 크다).
 
@@ -534,8 +542,10 @@ python3 repos/studio-minihompy/tools/test_firebase.py
 - 게스트 1회용(`sessionStorage`): 새로고침에는 닉네임·색·자리·출퇴근·테마 유지 / **탭을 닫고 새로 열면 입장 화면**이고
   닉네임·출퇴근·출석·테마·세트가 모두 처음 상태 / `localStorage` 에 `guest` 키 0(호스트 키 4개는 그대로) /
   옛 `guest_minihompy.*` 잔여분은 이 탭으로 옮겨 오고 `localStorage` 에서는 사라짐
-- 게스트 로그인(`guests/{uid}/state/guest`): `setPersistence(SESSION)` 실제 적용 / 로그아웃하면 `sessionStorage`·남은 `guest_*` localStorage 비우고 입장 화면 /
-  클라우드 문서는 그대로 → 입장 화면에서 다시 로그인하면 닉네임·출석·출근이 그대로 돌아옴 / 콘솔 에러 0
+- 게스트 Google Drive(`room9rock-studio-guest.json`): GIS `initTokenClient`(클라이언트 ID·`drive.file`) → 내 드라이브에 파일 하나 생성 /
+  고칠 때마다 같은 파일을 PATCH(만들기 1회) / `guests/` 경로 쓰기 0 · 방 현황은 `rooms/online/seats/{자리}` 그대로 /
+  새로 고쳐도 이 탭의 연결로 이어서 불러오기 / `지금 동기화` 로 다른 기기 기록을 합쳐 오기 /
+  연결 해제 → revoke + `sessionStorage` 비우고 입장 화면, 드라이브 파일은 그대로 → 다시 연결하면 그대로 돌아옴 / 콘솔 에러 0
 
 ## 저장 키 (`minihompy.v1.`)
 

@@ -264,7 +264,7 @@ h1,h2,p{margin:0}
 }
 .chip[hidden]{display:none}
 
-/* ---------- 구글 로그인 · 클라우드 동기화 ---------- */
+/* ---------- 기록 유지 — Google Drive 연결 ---------- */
 .sync-wrap{position:relative;display:inline-flex;flex:none}
 .chip.sync{
   gap:5px;padding:0 9px;cursor:pointer;
@@ -1331,17 +1331,17 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           <button class="chip me" id="meChip" type="button" hidden aria-label="닉네임 바꾸기">✎ 게스트</button>
         </div>
         <div class="sync-wrap">
-          <button class="chip sync" id="loginBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="기록 유지를 원한다면 구글 로그인">
-            <span class="g" aria-hidden="true">G</span><span class="lbl">로그인</span>
+          <button class="chip sync" id="loginBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="기록 유지를 원한다면 Drive 연결">
+            <span class="g" aria-hidden="true">G</span><span class="lbl">Drive 연결</span>
           </button>
-          <div class="sync-pop" id="loginPop" hidden role="dialog" aria-label="게스트 기록 로그인">
-            <b id="loginEmail">기록 유지를 원한다면 로그인하기</b>
-            <p class="sp-line" id="loginLine">지금은 창을 닫으면 지워지는 1회용 기록이에요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.</p>
-            <p class="sp-note">게스트 기록은 내 계정의 <code>guests/…</code> 자리에만 저장되고, 호스트의 기록과는 섞이지 않아요.</p>
+          <div class="sync-pop" id="loginPop" hidden role="dialog" aria-label="게스트 기록 Drive 연결">
+            <b id="loginEmail">기록 유지를 원한다면 Drive 연결하기</b>
+            <p class="sp-line" id="loginLine">지금은 창을 닫으면 지워지는 1회용 기록이에요. 내 Google Drive에 연결하면 게스트 기록을 파일 하나로 이어서 담아 둬요.</p>
+            <p class="sp-note">게스트 기록은 <b>내 Google Drive</b>의 <code>room9rock-studio-guest.json</code> 파일 하나에만 저장되고, 호스트·다른 게스트의 기록과는 섞이지 않아요.</p>
             <div class="sp-row">
-              <button class="sp-btn" id="loginGo" type="button">구글 로그인</button>
+              <button class="sp-btn" id="loginGo" type="button">Google Drive 연결</button>
               <button class="sp-btn ghost" id="loginNow" type="button" hidden>지금 동기화</button>
-              <button class="sp-btn ghost" id="loginOut" type="button" hidden>로그아웃</button>
+              <button class="sp-btn ghost" id="loginOut" type="button" hidden>연결 해제</button>
             </div>
           </div>
         </div>
@@ -1365,11 +1365,11 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           <button class="pose-chip" type="button" data-pose="laptop" aria-pressed="false" aria-label="작업 - 노트북" title="작업 - 노트북"><span class="ic" aria-hidden="true">💻</span>작업 - 노트북</button>
           <button class="pose-chip" type="button" data-pose="coffee" aria-pressed="false" aria-label="휴식 - 커피 마시기" title="휴식 - 커피 마시기"><span class="ic" aria-hidden="true">☕</span>휴식 - 커피 마시기</button>
         </div>
-        <p class="room-foot"><span class="foot-seats">호스트 자리 하나 · 게스트 자리 다섯 개 · </span>창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 로그인</p>
+        <p class="room-foot"><span class="foot-seats">호스트 자리 하나 · 게스트 자리 다섯 개 · </span>창을 닫으면 1회용 기록은 지워져요 · 계속 남기려면 Drive 연결</p>
       </section>
 
       <div class="guest-tools">
-        <!-- 출퇴근 기록장 — 이 창의 1회용 기록(sessionStorage), 로그인하면 내 게스트 자리에도 -->
+        <!-- 출퇴근 기록장 — 이 창의 1회용 기록(sessionStorage), Drive 연결하면 내 드라이브에도 -->
         <section class="block b-attend" id="attend">
           <div class="sec-head">
             <h2>출퇴근 기록장</h2>
@@ -1390,7 +1390,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
           </div>
           <div class="week" id="week" role="group" aria-label="이번 주 출퇴근 기록"></div>
           <p class="attend-foot tiny"><b id="weekText">이번 주 0일</b><span>·</span><b id="totalText">총 0일</b></p>
-          <button class="login-hint" id="loginHint" type="button">기록 유지를 원한다면 로그인하기</button>
+          <button class="login-hint" id="loginHint" type="button">기록 유지를 원한다면 Drive 연결하기</button>
         </section>
 
         <!-- 뽀모도로 -->
@@ -1480,7 +1480,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     <input id="gateName" type="text" maxlength="10" autocomplete="off" placeholder="닉네임 (1~10자)" aria-label="닉네임">
     <button class="gate-go" type="submit" id="gateGo">입장하기</button>
     <p class="gate-fine">처음 정한 캐릭터 색과 자리는 이 창에 기억해요. 창을 닫으면 함께 지워져요.</p>
-    <button class="gate-login" id="gateLogin" type="button">기록 유지를 원한다면 로그인하기</button>
+    <button class="gate-login" id="gateLogin" type="button">기록 유지를 원한다면 Drive 연결하기</button>
   </form>
 </div>
 
@@ -1492,7 +1492,8 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
 
   /* 게스트 페이지는 호스트 기록과 완전히 분리한다:
      - 저장 키는 모두 `guest_` 로 시작한다 (호스트의 `minihompy.v1.*` 는 읽지도 쓰지도 않는다)
-     - 클라우드도 내 계정의 `guests/{uid}` 아래에만 쓴다 (호스트의 개인 문서 경로는 건드리지 않는다)
+     - 개인 기록은 연결한 사람의 Google Drive 파일(`room9rock-studio-guest.json`) 하나에만 쓰고,
+       Firestore 에는 방 현황(`rooms/online/seats/{자리}`)만 쓴다 (호스트의 개인 문서 경로는 건드리지 않는다)
      - 게스트 기록은 **1회용** — sessionStorage 에만 둬서 새로고침에는 남고 창(탭)을 닫으면 사라진다 */
   var NS = 'guest_minihompy.v1.';
   var GUEST_PREFIX = 'guest_minihompy.';   /* 정리할 때 쓰는 게스트 키 접두어 (호스트 키와 겹치지 않는다) */
@@ -1948,7 +1949,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   });
   meChip.addEventListener('click', function () { openGate(true); });
   /* 입장 화면에서도 로그인할 수 있다 — 로그아웃 뒤 처음 화면에서 내 기록을 바로 불러오도록 */
-  if (gateLogin) gateLogin.addEventListener('click', function () { cloudSignIn(); });
+  if (gateLogin) gateLogin.addEventListener('click', function () { driveConnect(); });
 
   /* ---------- 출퇴근 기록장 ---------- */
   var attendance = store.get('attendance', []);
@@ -2645,7 +2646,22 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     }, { passive: true });
   })();
 
-  /* ---------- 기록 유지 로그인 — 내 게스트 자리(guests/{uid})에만 ---------- */
+  /* ---------- 기록 유지 — 내 Google Drive 의 room9rock-studio-guest.json ----------
+     게스트 개인 기록은 서버(Firestore)에 두지 않는다. 같은 방에 있는 사람끼리 자리만 보이면 되므로
+     방 현황(`rooms/online/seats/{자리}`)만 Firestore 로 주고받고, 개인 기록(닉네임·색·자리·상태·
+     출퇴근·출석·뽀모도로 횟수)은 연결한 사람 **본인 Google Drive** 의 `room9rock-studio-guest.json`
+     파일 하나에만 담는다(drive.file — 이 앱이 만든 파일만 본다).
+     연결하지 않으면 지금처럼 이 창의 1회용 기록(sessionStorage)만 쓴다. */
+  var GOOGLE_CLIENT_ID = '634990322785-78dk7knfg8ue1tkaf0o6mj7n7lam03ik.apps.googleusercontent.com';
+  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  /* 누구 계정으로 연결했는지 메뉴에 보여 주려고 이메일·이름만 함께 받는다(드라이브 권한은 drive.file 하나) */
+  var GOOGLE_SCOPES = 'openid email profile ' + DRIVE_SCOPE;
+  var GIS_SRC = 'https://accounts.google.com/gsi/client';
+  var DRIVE_FILE = 'room9rock-studio-guest.json';
+  var DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
+  var DRIVE_UP = 'https://www.googleapis.com/upload/drive/v3/files';
+  var USERINFO_API = 'https://openidconnect.googleapis.com/v1/userinfo';
+
   var FB_CONFIG = {
     apiKey: 'AIzaSyCkQ0DBbl1q-YTr5GSH0SG_FbJgRW0Nn6g',
     authDomain: 'room9rock-planner.firebaseapp.com',
@@ -2654,13 +2670,15 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     messagingSenderId: '634990322785',
     appId: '1:634990322785:web:c953af4a2417c9390a3620'
   };
+  /* 방 현황(rooms/online/seats)만 Firestore 로 — 로그인(auth) 은 쓰지 않는다 */
   var FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
-  var FB_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+  var FB_FILES = ['firebase-app-compat.js', 'firebase-firestore-compat.js'];
   var SYNC_KEYS = ['nickname', 'color', 'seat', 'pose', 'attendance', 'worklog', 'sessions'];
 
   var cloud = {
-    user: null, auth: null, db: null, ref: null, unsub: null,
-    applying: false, timer: null, mode: 'local', booted: false, quiet: false, persistence: '',
+    user: null, token: '', tokenExp: 0, db: null, fileId: '',
+    applying: false, timer: null, mode: 'local', booted: false, quiet: false,
+    pushing: false, again: false, pushes: 0, pulls: 0, lastPull: 0,
     clientId: 'g' + Math.random().toString(36).slice(2, 10),
     savedAt: store.get('syncat', '') || ''
   };
@@ -2677,11 +2695,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   function syncHttp() {
     return location.protocol === 'http:' || location.protocol === 'https:';
   }
-
-  /* 내 계정의 게스트 문서 — 호스트 개인 기록과 다른 컬렉션 */
-  function guestDoc(uid) {
-    return cloud.db.collection('guests').doc(uid).collection('state').doc('guest');
-  }
+  function connected() { return !!cloud.token; }
 
   function collectState() {
     var o = {};
@@ -2700,6 +2714,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     return !att && !wl;
   }
 
+  /* 로컬과 드라이브 기록을 날짜(savedAt) 기준으로 합친다 — 출석·출퇴근은 둘 다 살린다 */
   function mergeState(local, remote) {
     var lt = stateAt(local), rt = stateAt(remote);
     var newer = (rt > lt) ? remote : local;
@@ -2800,110 +2815,336 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     cloud.applying = false;
   }
 
+  /* 기록이 바뀌면 1.2초 묶어서 드라이브에 쓴다 */
   function cloudTouch() {
-    if (!cloud || !cloud.user || !cloud.ref || cloud.applying) return;
-    if (cloud.mode === 'denied') return;
+    if (!cloud.token || !cloud.fileId || cloud.applying) return;
     cloud.savedAt = new Date().toISOString();
     store.setLocal('syncat', cloud.savedAt);
     if (cloud.timer) clearTimeout(cloud.timer);
-    cloud.timer = setTimeout(function () { cloud.timer = null; cloudPush(); }, 1000);
-  }
-  function cloudParse(data) {
-    if (!data) return null;
-    try {
-      if (typeof data.stateJson === 'string' && data.stateJson) {
-        var o = JSON.parse(data.stateJson);
-        if (o && typeof o === 'object') return o;
-      }
-    } catch (e) {}
-    return null;
-  }
-  function cloudIsDenied(err) {
-    var code = String((err && err.code) || ''), msg = String((err && err.message) || '');
-    if (!/permission-denied/i.test(code)) return false;
-    if (/has not been used|is disabled|SERVICE_DISABLED|not been enabled/i.test(msg)) return false;
-    return true;
-  }
-  function cloudError(err) {
-    if (cloudIsDenied(err)) {
-      cloud.mode = 'denied';
-      renderLogin();
-      toast('게스트 저장 권한이 없어 이 브라우저에만 저장할게요');
-      return;
-    }
-    if (/unavailable|failed-precondition|network-request-failed/i.test(String((err && err.code) || ''))) {
-      cloud.mode = 'offline';
-    } else {
-      cloud.mode = 'error';
-    }
-    renderLogin();
-  }
-  function cloudPush() {
-    if (!cloud.user || !cloud.ref || cloud.applying || cloud.mode === 'denied') return Promise.resolve(false);
-    var payload;
-    try {
-      payload = {
-        stateJson: JSON.stringify(collectState()),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAtClient: new Date().toISOString(),
-        clientId: cloud.clientId,
-        app: 'room9rock-studio-guest/1'
-      };
-    } catch (e) { return Promise.resolve(false); }
-    return cloud.ref.set(payload).then(function () {
-      if (cloud.mode !== 'synced') { cloud.mode = 'synced'; renderLogin(); }
-      return true;
-    }, function (err) { cloudError(err); return false; });
-  }
-  function detachCloud() {
-    if (cloud.unsub) { try { cloud.unsub(); } catch (e) {} }
-    cloud.unsub = null;
-    cloud.ref = null;
-    if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; }
-  }
-  function cloudLoad() {
-    var u = cloud.user;
-    if (!u || !cloud.db) return;
-    var ref = guestDoc(u.uid);
-    cloud.ref = ref;
-    cloud.mode = 'connecting';
-    renderLogin();
-    ref.get({ source: 'server' }).then(function (snap) {
-      if (!cloud.user || cloud.user.uid !== u.uid) return;
-      var remote = cloudParse(snap && snap.exists ? snap.data() : null);
-      var local = collectState();
-      if (!remote) {
-        cloudAttach();
-        cloud.mode = 'synced';
-        renderLogin();
-        cloudPush();
-        return;
-      }
-      var wasEmpty = stateIsEmpty(local);
-      var merged = mergeState(local, remote);
-      applyState(merged.state);
-      cloudAttach();
-      cloud.mode = 'synced';
-      renderLogin();
-      toast(wasEmpty ? '내 게스트 기록을 불러왔어요' : '다른 기기의 게스트 기록과 맞췄어요');
-      cloudPush();
-    }, function (err) { cloudError(err); });
-  }
-  function cloudAttach() {
-    if (cloud.unsub) { try { cloud.unsub(); } catch (e) {} }
-    cloud.unsub = null;
-    if (!cloud.ref) return;
-    cloud.unsub = cloud.ref.onSnapshot(function (snap) {
-      if (!snap || !snap.exists) return;
-      var d = snap.data() || {};
-      if (d.clientId && d.clientId === cloud.clientId) return;
-      var st = cloudParse(d);
-      if (!st) return;
-      applyState(mergeState(collectState(), st).state);
-      if (!snap.metadata || !snap.metadata.fromCache) { cloud.mode = 'synced'; renderLogin(); }
-    }, function (err) { cloudError(err); });
+    cloud.timer = setTimeout(function () { cloud.timer = null; drivePush(); }, 1200);
   }
 
+  /* ---------- Google Drive REST (drive.file) ---------- */
+  function authFetch(url, opt) {
+    opt = opt || {};
+    var h = opt.headers || {};
+    h.Authorization = 'Bearer ' + cloud.token;
+    opt.headers = h;
+    return fetch(url, opt);
+  }
+  function driveErr(res) {
+    var e = new Error('drive ' + (res ? res.status : 0));
+    e.status = res ? res.status : 0;
+    return e;
+  }
+  function driveParse(o) {
+    if (!o || typeof o !== 'object') return null;
+    if (o.state && typeof o.state === 'object') return o.state;
+    /* 옛 형식(상태만 그대로 적힌 파일)도 읽는다 */
+    if (typeof o.nickname === 'string' || Array.isArray(o.attendance) || Array.isArray(o.worklog)) return o;
+    return null;
+  }
+  function drivePayload() {
+    return JSON.stringify({
+      app: 'room9rock-studio-guest/1', version: 2, file: DRIVE_FILE,
+      savedAt: cloud.savedAt || new Date().toISOString(),
+      clientId: cloud.clientId, state: collectState()
+    }, null, 2);
+  }
+  /* 내 드라이브에서 이 앱이 만든 파일 하나를 찾는다 */
+  function driveFind() {
+    var url = DRIVE_API + '?spaces=drive&pageSize=10'
+      + '&fields=' + encodeURIComponent('files(id,name,modifiedTime)')
+      + '&q=' + encodeURIComponent("name='" + DRIVE_FILE + "' and trashed=false");
+    return authFetch(url).then(function (res) {
+      if (!res.ok) throw driveErr(res);
+      return res.json();
+    }).then(function (data) {
+      var files = (data && data.files) || [];
+      return files.length ? files[0] : null;
+    });
+  }
+  function driveRead(id) {
+    return authFetch(DRIVE_API + '/' + encodeURIComponent(id) + '?alt=media').then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw driveErr(res);
+      return res.text();
+    }).then(function (txt) {
+      if (!txt) return null;
+      try { return driveParse(JSON.parse(txt)); } catch (e) { return null; }
+    });
+  }
+  function driveWrite(text) {
+    var url = DRIVE_UP + '/' + encodeURIComponent(cloud.fileId) + '?uploadType=media'
+      + '&fields=' + encodeURIComponent('id,modifiedTime');
+    return authFetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: text
+    }).then(function (res) {
+      if (!res.ok) throw driveErr(res);
+      cloud.pushes += 1;
+      return res.json().catch(function () { return {}; });
+    });
+  }
+  function driveCreate(text) {
+    var boundary = 'room9rock' + Math.random().toString(36).slice(2);
+    var meta = { name: DRIVE_FILE, mimeType: 'application/json', appProperties: { app: 'room9rock-studio-guest' } };
+    var body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+      + JSON.stringify(meta)
+      + '\r\n--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+      + text + '\r\n--' + boundary + '--';
+    var url = DRIVE_UP + '?uploadType=multipart&fields=' + encodeURIComponent('id,name,modifiedTime');
+    return authFetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
+      body: body
+    }).then(function (res) {
+      if (!res.ok) throw driveErr(res);
+      return res.json();
+    }).then(function (f) {
+      cloud.fileId = (f && f.id) || '';
+      cloud.pushes += 1;
+      if (cloud.fileId) store.setLocal('gfile', cloud.fileId);
+      return cloud.fileId;
+    });
+  }
+  function drivePush() {
+    if (!cloud.token || !cloud.fileId || cloud.applying) return Promise.resolve(false);
+    if (cloud.pushing) { cloud.again = true; return Promise.resolve(false); }
+    cloud.pushing = true;
+    cloud.again = false;
+    return driveWrite(drivePayload()).then(function () {
+      cloud.pushing = false;
+      if (cloud.mode !== 'synced') { cloud.mode = 'synced'; renderLogin(); }
+      if (cloud.again) { cloud.again = false; return drivePush(); }
+      return true;
+    }, function (err) {
+      cloud.pushing = false;
+      driveIssue(err);
+      return false;
+    });
+  }
+  /* 지금 동기화 — 드라이브가 더 새로우면 불러오고, 이 창이 더 새로우면 올린다 */
+  function drivePull(manual) {
+    if (!cloud.token || !cloud.fileId) {
+      if (manual) driveConnect();
+      return Promise.resolve(false);
+    }
+    return driveRead(cloud.fileId).then(function (remote) {
+      cloud.pulls += 1;
+      cloud.lastPull = Date.now();
+      if (!remote) return drivePush();
+      var local = collectState();
+      if (stateAt(remote) > stateAt(local)) {
+        applyState(mergeState(local, remote).state);
+        if (manual) toast('드라이브에 있던 최신 기록을 불러왔어요');
+        return true;
+      }
+      if (stateAt(local) > stateAt(remote)) return drivePush();
+      if (manual) toast('드라이브 기록과 같아요');
+      return true;
+    }, function (err) { driveIssue(err); return false; });
+  }
+
+  function driveIssue(err) {
+    var s = (err && err.status) || 0;
+    if (s === 401) { driveLost(); return; }
+    if (s === 403) {
+      cloud.mode = 'denied';
+      renderLogin();
+      toast('드라이브에 쓸 권한이 없어 이 창에만 저장할게요');
+      return;
+    }
+    cloud.mode = (s === 0 || (typeof navigator !== 'undefined' && !navigator.onLine)) ? 'offline' : 'error';
+    renderLogin();
+  }
+  /* 연결이 만료·해제됐을 때 — 이 창의 1회용 기록은 그대로 두고 다시 연결만 권한다 */
+  function driveLost() {
+    cloud.token = '';
+    cloud.tokenExp = 0;
+    cloud.user = null;
+    cloud.fileId = '';
+    cloud.mode = 'local';
+    store.del('gtoken');
+    store.del('gfile');
+    renderLogin();
+    toast('Drive 연결이 끝났어요. 다시 연결하면 이어서 저장해요');
+  }
+
+  function loadGis(cb) {
+    if (window.google && google.accounts && google.accounts.oauth2) { cb(true); return; }
+    var el = document.createElement('script');
+    el.src = GIS_SRC;
+    el.async = true;
+    el.defer = true;
+    el.onload = function () { cb(!!(window.google && google.accounts && google.accounts.oauth2)); };
+    el.onerror = function () { cb(false); };
+    document.head.appendChild(el);
+  }
+
+  function connectFailed() {
+    cloud.mode = 'local';
+    renderLogin();
+    toast('Drive 연결을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  }
+
+  /* 연결 — 누른 사람의 구글 계정으로 drive.file 권한만 받는다 */
+  function driveConnect() {
+    if (!syncHttp()) { toast('배포된 주소에서 열면 Drive 연결을 쓸 수 있어요'); return; }
+    cloud.mode = 'connecting';
+    renderLogin();
+    loadGis(function (ok) {
+      if (!ok) {
+        cloud.mode = 'local';
+        renderLogin();
+        toast('구글 연결을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
+        return;
+      }
+      try {
+        var client = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: GOOGLE_SCOPES,
+          prompt: 'select_account',
+          callback: function (resp) {
+            if (!resp || !resp.access_token) { connectFailed(); return; }
+            cloud.token = resp.access_token;
+            var ttl = Number(resp.expires_in || 3600);
+            cloud.tokenExp = Date.now() + Math.max(60, (isNaN(ttl) ? 3600 : ttl) - 60) * 1000;
+            driveStart();
+          },
+          error_callback: function () { connectFailed(); }
+        });
+        client.requestAccessToken();
+      } catch (e) { connectFailed(); }
+    });
+  }
+  function fetchUser() {
+    return authFetch(USERINFO_API).then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (d) {
+      if (!d) return null;
+      return { email: String(d.email || ''), name: String(d.name || ''), sub: String(d.sub || '') };
+    }).catch(function () { return null; });
+  }
+  function driveStart() {
+    cloud.mode = 'connecting';
+    renderLogin();
+    return fetchUser().then(function (me) {
+      cloud.user = me || { email: '', name: '', sub: '' };
+      /* 이 탭 안에서만 살아 있는 연결 — 창을 닫으면 토큰도 함께 사라진다 */
+      store.setLocal('gtoken', {
+        token: cloud.token, exp: cloud.tokenExp,
+        email: cloud.user.email || '', name: cloud.user.name || '', sub: cloud.user.sub || ''
+      });
+      return driveLoad();
+    }).then(function () {}, function (err) { driveIssue(err); });
+  }
+  function driveLoad() {
+    cloud.mode = 'connecting';
+    renderLogin();
+    return driveFind().then(function (file) {
+      if (!file) return driveFirstSave();
+      cloud.fileId = file.id || '';
+      if (cloud.fileId) store.setLocal('gfile', cloud.fileId);
+      return driveRead(cloud.fileId).then(function (remote) {
+        var local = collectState();
+        if (!remote) {
+          return drivePush().then(function () {
+            cloud.mode = 'synced';
+            renderLogin();
+            toast('내 드라이브에 기록을 저장해 두었어요');
+          });
+        }
+        var wasEmpty = stateIsEmpty(local);
+        applyState(mergeState(local, remote).state);
+        cloud.mode = 'synced';
+        renderLogin();
+        toast(wasEmpty ? '내 드라이브에서 게스트 기록을 불러왔어요' : '드라이브 기록과 맞췄어요');
+        return drivePush();
+      });
+    });
+  }
+  function driveFirstSave() {
+    cloud.fileId = '';
+    store.del('gfile');
+    cloud.savedAt = new Date().toISOString();
+    store.setLocal('syncat', cloud.savedAt);
+    return driveCreate(drivePayload()).then(function (id) {
+      cloud.mode = 'synced';
+      renderLogin();
+      toast(id ? '내 드라이브에 게스트 기록 파일을 만들었어요' : '내 드라이브에 기록을 저장해 두었어요');
+    });
+  }
+  /* 창을 새로 고쳐도 이 탭 안에서는 이어서 — sessionStorage 의 연결 표시로 조용히 다시 붙는다 */
+  function driveRestore() {
+    var t = store.get('gtoken', null);
+    if (!t || typeof t !== 'object' || !t.token) return false;
+    if (!t.exp || Number(t.exp) < Date.now()) {
+      store.del('gtoken');
+      store.del('gfile');
+      return false;
+    }
+    cloud.token = String(t.token);
+    cloud.tokenExp = Number(t.exp);
+    cloud.user = { email: String(t.email || ''), name: String(t.name || ''), sub: String(t.sub || '') };
+    cloud.fileId = store.get('gfile', '') || '';
+    cloud.mode = 'connecting';
+    renderLogin();
+    driveLoad().then(function () {}, function (err) { driveIssue(err); });
+    return true;
+  }
+  /* 로그아웃 — 구글 연결을 풀고(권한 해제) 이 창의 1회용 기록도 비운 뒤 처음(입장) 화면으로 돌아간다.
+     드라이브의 기록 파일은 지우지 않으므로 다시 연결하면 그대로 불러온다.
+     호스트 키(`minihompy.*`·`studio_*`·`room9rock_*`)는 이름이 달라 건드리지 않는다. */
+  function resetGuestSession(notice) {
+    clearGuestStorage();
+    if (notice) {
+      try { if (sessionArea) sessionArea.setItem(NS + 'notice', JSON.stringify(notice)); } catch (e) {}
+    }
+    try { location.reload(); } catch (e) {}
+  }
+  /* 연결 해제 — 구글 권한을 풀고(revoke) 나서 화면을 새로 고친다.
+     GIS 가 아직 실려 있지 않으면(새로 고침 뒤) 먼저 불러 와서 끊고, 그것도 안 되면 해제 주소로 보낸다. */
+  function revokeToken(token, done) {
+    var finished = false;
+    var finish = function () { if (finished) return; finished = true; if (done) done(); };
+    var timer = setTimeout(finish, 2500);
+    var call = function () {
+      if (window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) {
+        try {
+          google.accounts.oauth2.revoke(token, function () { clearTimeout(timer); finish(); });
+          return;
+        } catch (e) {}
+      }
+      try {
+        fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          keepalive: true
+        }).then(function () { clearTimeout(timer); finish(); },
+                function () { clearTimeout(timer); finish(); });
+      } catch (e) { clearTimeout(timer); finish(); }
+    };
+    if (window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.revoke) call();
+    else loadGis(function () { call(); });
+  }
+  function driveSignOut() {
+    var token = cloud.token;
+    cloud.quiet = true;
+    cloud.token = '';
+    cloud.tokenExp = 0;
+    cloud.user = null;
+    cloud.fileId = '';
+    cloud.mode = 'local';
+    var back = function () {
+      resetGuestSession('로그아웃했어요. 이 창의 1회용 기록도 비웠어요. 다시 연결하면 내 드라이브의 게스트 기록을 그대로 불러와요');
+    };
+    if (token) revokeToken(token, back); else back();
+  }
+
+  /* Firestore 는 방 현황(rooms/online/seats)만 — 로그인 없이도 자리를 알릴 수 있어야 한다 */
   function loadFirebase(cb) {
     if (window.firebase && window.firebase.initializeApp) { cb(true); return; }
     var i = 0;
@@ -2932,7 +3173,6 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       }
       try {
         if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
-        cloud.auth = firebase.auth();
         cloud.db = firebase.firestore();
       } catch (e) {
         cloud.booted = false;
@@ -2943,142 +3183,56 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       /* 자리를 알리는 신호도 이제 Firestore 로 보낼 수 있다 */
       presSync();
       hostWatch();
-      /* 게스트 로그인은 이 탭 안에서만 유지한다(SESSION) — 같은 브라우저의 관리자 페이지가
-         게스트 계정으로 호스트 기록을 동기화하는 일이 없도록, 로그인 상태를 탭 밖으로 남기지 않는다. */
-      applySessionPersistence();
-      cloud.auth.onAuthStateChanged(cloudAuthChanged);
-      if (cloud.auth.getRedirectResult) {
-        try {
-          cloud.auth.getRedirectResult().then(function (res) {
-            if (res && res.user) cloudAuthChanged(res.user);
-          }, function () {});
-        } catch (e) {}
-      }
       if (cb) cb(true);
     });
   }
-
-  /* 로그인 상태를 이 탭에만 묶는다 — 결과를 기다렸다가 표시해 두고, 실패해도 로그인 자체는 진행한다 */
-  function applySessionPersistence() {
-    if (!cloud.auth) return null;
-    var p = null;
-    try { p = cloud.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { p = null; }
-    var done = function () { cloud.persistence = 'session'; renderLogin(); };
-    var fail = function () { cloud.persistence = 'failed'; renderLogin(); };
-    if (p && p.then) { try { p.then(done, fail); } catch (e) { done(); } }
-    else done();
-    return p;
-  }
-
-  function authMsg(err) {
-    var c = String((err && err.code) || '');
-    if (c === 'auth/popup-closed-by-user') return '로그인 창을 닫았어요';
-    if (c === 'auth/unauthorized-domain') return '이 주소가 Firebase 승인 도메인에 없어요';
-    if (c === 'auth/operation-not-allowed') return '구글 로그인이 아직 켜져 있지 않아요';
-    if (c === 'auth/network-request-failed') return '인터넷 연결을 확인해 주세요';
-    if (c === 'auth/too-many-requests') return '시도가 너무 많았어요. 잠시 뒤 다시 눌러 주세요';
-    return '로그인하지 못했어요' + (c ? ' (' + c + ')' : '');
-  }
-
-  function cloudSignIn() {
-    if (!syncHttp()) { toast('배포된 주소에서 열면 로그인을 쓸 수 있어요'); return; }
-    function go() {
-      var provider;
-      try {
-        provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-      } catch (e) { toast('지금은 로그인을 시작할 수 없어요'); return; }
-      cloud.mode = 'connecting';
-      renderLogin();
-      var start = function () {
-        cloud.auth.signInWithPopup(provider).catch(function (err) {
-          var c = String((err && err.code) || '');
-          if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
-            try { cloud.auth.signInWithRedirect(provider); return; } catch (e) {}
-          }
-          cloud.mode = cloud.user ? 'synced' : 'local';
-          renderLogin();
-          toast(authMsg(err));
-        });
-      };
-      /* 로그인 상태는 이 탭 안에서만(SESSION) — 팝업을 띄우기 직전에 한 번 더 확실하게 걸어 둔다
-         (다른 탭·같은 브라우저의 관리자 페이지가 게스트 계정을 물려받지 않도록) */
-      var keep = applySessionPersistence();
-      if (keep && keep.then) keep.then(start, start); else start();
-    }
-    if (cloud.auth) { go(); return; }
-    toast('로그인 기능을 불러오는 중이에요');
-    cloudBoot(function (ok) { if (ok) go(); else toast('지금은 로그인을 불러오지 못했어요'); });
-  }
-  /* 로그아웃 — 구글 로그인을 풀고 이 창의 1회용 기록도 함께 비운 뒤 처음(입장) 화면으로 돌아간다.
-     클라우드 `guests/{uid}` 문서는 그대로 두므로 다시 로그인하면 이어서 불러온다.
-     호스트 키(`minihompy.*`·`studio_*`·`room9rock_*`)는 이름이 달라 건드리지 않는다. */
-  function resetGuestSession(notice) {
-    clearGuestStorage();
-    if (notice) {
-      try { if (sessionArea) sessionArea.setItem(NS + 'notice', JSON.stringify(notice)); } catch (e) {}
-    }
-    try { location.reload(); } catch (e) {}
-  }
-  function cloudSignOut() {
-    cloud.quiet = true;
-    var done = function () {
-      resetGuestSession('로그아웃했어요. 이 창의 1회용 기록도 비웠어요. 다시 로그인하면 내 게스트 기록을 그대로 불러와요');
-    };
-    if (!cloud.auth) { cloud.user = null; cloud.mode = 'local'; renderLogin(); done(); return; }
-    cloud.auth.signOut().then(function () { done(); }, function () {
-      cloud.quiet = false;
-      toast('로그아웃하지 못했어요. 잠시 뒤 다시 시도해 주세요');
-    });
-  }
-  function cloudAuthChanged(u) {
-    var prev = cloud.user;
-    cloud.user = u || null;
-    if (!cloud.user) {
-      detachCloud();
-      cloud.mode = 'local';
-      renderLogin();
-      if (prev && !cloud.quiet) toast('로그아웃했어요. 이 창의 1회용 기록은 그대로 있어요');
-      cloud.quiet = false;
-      return;
-    }
-    renderLogin();
-    cloudLoad();
+  function cloudIsDenied(err) {
+    var code = String((err && err.code) || ''), msg = String((err && err.message) || '');
+    if (!/permission-denied/i.test(code)) return false;
+    if (/has not been used|is disabled|SERVICE_DISABLED|not been enabled/i.test(msg)) return false;
+    return true;
   }
 
   function loginStatus() {
-    if (!cloud.user) {
-      return { label: '로그인', dot: '', title: '기록 유지를 원한다면 로그인하기',
-               line: '지금은 창을 닫으면 지워지는 1회용 기록이에요. 구글 로그인하면 내 게스트 기록을 클라우드에 이어서 담아 둬요.' };
+    if (!connected()) {
+      return { label: 'Drive 연결', dot: '', title: '기록 유지를 원한다면 Drive 연결하기',
+               line: '지금은 창을 닫으면 지워지는 1회용 기록이에요. 내 Google Drive에 연결하면 게스트 기록을 파일 하나로 이어서 담아 둬요.' };
     }
-    if (cloud.mode === 'connecting') return { label: '연결 중', dot: 'busy', title: '클라우드 연결 중', line: '내 게스트 자리와 연결하는 중이에요…' };
-    if (cloud.mode === 'synced') return { label: '동기화됨', dot: 'on', title: '내 게스트 기록 동기화됨', line: '내 계정 클라우드에 함께 저장하고 있어요. 창을 닫아도 다음에 로그인하면 이어져요.' };
-    if (cloud.mode === 'denied') return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '게스트 저장 권한이 없어 이 창에만 1회용으로 저장하고 있어요.' };
-    if (cloud.mode === 'offline') return { label: '오프라인', dot: 'warn', title: '오프라인', line: '연결이 돌아오면 다시 맞출게요. 기록은 이 창에 1회용으로 있어요.' };
-    return { label: '기기 저장', dot: 'warn', title: '기기에만 저장', line: '클라우드에 저장하지 못했어요. 기록은 이 창에 1회용으로 있어요.' };
+    if (cloud.mode === 'connecting') return { label: '연결 중', dot: 'busy', title: 'Google Drive 연결 중',
+                                              line: '내 드라이브의 게스트 기록 파일과 연결하는 중이에요…' };
+    if (cloud.mode === 'synced') return { label: '동기화됨', dot: 'on', title: '내 Google Drive에 저장 중',
+                                          line: '내 드라이브의 ' + DRIVE_FILE + ' 에 저장하고 있어요. 창을 닫아도 다시 연결하면 이어져요.' };
+    if (cloud.mode === 'denied') return { label: '기기 저장', dot: 'warn', title: '기기에만 저장',
+                                          line: '드라이브에 쓸 권한이 없어 이 창에만 1회용으로 저장하고 있어요.' };
+    if (cloud.mode === 'offline') return { label: '오프라인', dot: 'warn', title: '오프라인',
+                                           line: '연결이 돌아오면 다시 맞출게요. 기록은 이 창에 1회용으로 있어요.' };
+    return { label: '기기 저장', dot: 'warn', title: '기기에만 저장',
+             line: '드라이브에 저장하지 못했어요. 기록은 이 창에 1회용으로 있어요.' };
   }
+
   function renderLogin() {
     var s = loginStatus();
+    var on = connected();
     var html = '<span class="g" aria-hidden="true">G</span><span class="lbl">' + s.label + '</span>';
-    if (cloud.user) html += '<span class="dot' + (s.dot ? ' ' + s.dot : '') + '" aria-hidden="true"></span>';
+    if (on) html += '<span class="dot' + (s.dot ? ' ' + s.dot : '') + '" aria-hidden="true"></span>';
     loginBtn.innerHTML = html;
     loginBtn.title = s.title;
-    loginBtn.classList.toggle('on', !!cloud.user && cloud.mode === 'synced');
-    loginBtn.setAttribute('aria-label', cloud.user ? s.title + ' — 눌러서 동기화 메뉴' : '기록 유지를 원한다면 구글 로그인');
-    loginEmail.textContent = cloud.user ? (cloud.user.email || '로그인됨') : '기록 유지를 원한다면 로그인하기';
+    loginBtn.classList.toggle('on', on && cloud.mode === 'synced');
+    loginBtn.setAttribute('aria-label', on ? s.title + ' — 눌러서 Drive 메뉴' : '기록 유지를 원한다면 Google Drive 연결');
+    loginEmail.textContent = on ? ((cloud.user && cloud.user.email) || '내 Google Drive') : '기록 유지를 원한다면 Drive 연결하기';
     loginLine.textContent = s.line;
-    loginGo.hidden = !!cloud.user;
-    loginNow.hidden = !cloud.user;
-    loginOut.hidden = !cloud.user;
-    loginHint.hidden = !!cloud.user;
-    if (gateLogin) gateLogin.hidden = !!cloud.user;
+    loginGo.hidden = on;
+    loginNow.hidden = !on;
+    loginOut.hidden = !on;
+    loginHint.hidden = on;
+    if (gateLogin) gateLogin.hidden = on;
   }
   function openLoginPop() { loginPop.hidden = false; loginBtn.setAttribute('aria-expanded', 'true'); }
   function closeLoginPop() { loginPop.hidden = true; loginBtn.setAttribute('aria-expanded', 'false'); }
 
   loginBtn.addEventListener('click', function (ev) {
     ev.preventDefault();
-    if (!cloud.user) { cloudSignIn(); return; }
+    if (!connected()) { driveConnect(); return; }
     if (loginPop.hidden) openLoginPop(); else closeLoginPop();
   });
   document.addEventListener('click', function (ev) {
@@ -3089,18 +3243,22 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !loginPop.hidden) { closeLoginPop(); loginBtn.focus(); }
   });
-  loginGo.addEventListener('click', function () { closeLoginPop(); cloudSignIn(); });
+  loginGo.addEventListener('click', function () { closeLoginPop(); driveConnect(); });
   loginNow.addEventListener('click', function () {
     closeLoginPop();
-    if (!cloud.user) { cloudSignIn(); return; }
-    cloud.savedAt = new Date().toISOString();
-    cloudPush().then(function (ok) { toast(ok ? '내 게스트 자리에 저장했어요' : '지금은 저장하지 못했어요'); });
+    if (!connected()) { driveConnect(); return; }
+    if (!cloud.fileId) {
+      cloud.savedAt = new Date().toISOString();
+      drivePush().then(function (ok) { toast(ok ? '내 드라이브에 저장했어요' : '지금은 저장하지 못했어요'); });
+      return;
+    }
+    drivePull(true);
   });
-  loginOut.addEventListener('click', function () { closeLoginPop(); cloudSignOut(); });
-  loginHint.addEventListener('click', function () { cloudSignIn(); });
+  loginOut.addEventListener('click', function () { closeLoginPop(); driveSignOut(); });
+  loginHint.addEventListener('click', function () { driveConnect(); });
 
   /* ---------- 온라인 6인실 — 내가 앉아 있다는 것만 알린다 ----------
-     개인 기록(guests/{uid}/state/guest)과 절대 섞지 않는 별도 자리
+     개인 기록(내 Google Drive 파일 하나)과 절대 섞지 않는 별도 자리
      `rooms/online/seats/{자리번호}` 한 칸에 닉네임·색·하다 상태·마지막 신호 시각만 담는다.
      로그인하지 않아도 자리를 알리고, 같은 브라우저에서는 BroadcastChannel 로도 함께 알려
      Firestore 규칙이 아직 없어도 호스트 화면(다른 탭)에 보이게 한다.
@@ -3197,6 +3355,8 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   }
   document.addEventListener('visibilitychange', function () {
     if (PRES.ready && !document.hidden) presBeat();
+    /* 다른 기기에서 바꿔 둔 기록이 있으면 이 창으로 돌아올 때 한 번 맞춘다 */
+    if (!document.hidden && connected() && cloud.fileId && Date.now() - cloud.lastPull > 60000) drivePull(false);
   });
   window.addEventListener('pagehide', function () { if (PRES.ready) presStop(); });
   window.addEventListener('beforeunload', function () { if (PRES.ready) presStop(); });
@@ -3217,15 +3377,22 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   if (!ME.nickname) openGate(false);
   else { closeGate(); presStart(); }
 
-  /* 배포된 주소에서 로그인해 둔 계정이 있으면 이어서 동기화 (로그인 창은 누를 때만 띄운다) */
+  /* 배포된 주소에서 Drive에 연결해 둔 기록이 있으면 이어서 붙는다 (구글 창은 누를 때만 띄운다) */
   if (syncHttp()) {
-    var boot = function () { cloudBoot(function () {}); };
+    var boot = function () {
+      cloudBoot(function () {});
+      driveRestore();
+    };
     if (document.readyState === 'complete') boot();
     else window.addEventListener('load', boot);
   }
 
   setInterval(function () {
     paintWork();
+  }, 60000);
+  /* 연결해 둔 동안에만 — 3분쯤마다 드라이브와 조용히 맞춘다(창이 보일 때만) */
+  setInterval(function () {
+    if (!document.hidden && connected() && cloud.fileId && Date.now() - cloud.lastPull > 170000) drivePull(false);
   }, 60000);
   /* 호스트가 자리를 비우면(신호 10분 끊김) 1번 자리도 빈 자리로 */
   setInterval(function () { if (HOST.entry && !hostFresh()) hostClear(); }, 30000);
@@ -3293,10 +3460,11 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     state: function () { return collectState(); },
     cloud: function () {
       return {
-        mode: cloud.mode, uid: cloud.user ? cloud.user.uid : null,
-        email: cloud.user ? cloud.user.email : null, booted: cloud.booted,
-        persistence: cloud.persistence,
-        ref: cloud.ref ? 'guests/' + (cloud.user ? cloud.user.uid : '') + '/state/guest' : null
+        mode: cloud.mode, connected: !!cloud.token,
+        email: cloud.user ? (cloud.user.email || '') : null, booted: cloud.booted,
+        file: DRIVE_FILE, fileId: cloud.fileId || null, scope: DRIVE_SCOPE,
+        pushes: cloud.pushes, pulls: cloud.pulls, expiresAt: cloud.tokenExp || 0,
+        savedAt: cloud.savedAt || ''
       };
     },
     presence: function () {
