@@ -342,7 +342,7 @@ h1,h2,p{margin:0}
 }
 .block{min-width:0}
 /* 모바일: wrapper 는 레이아웃만 벗고 한 줄로 —
-   방 전환 → 방 → 환경음 → 출석 → 달력 → 시간표 → 스톱워치 */
+   방 전환 → 방 → 환경음 → 출석 → 달력 → 스톱워치 → 시간표 */
 .board{display:grid;grid-template-columns:minmax(0,1fr)}
 .col-l,.col-c,.col-r{display:contents}
 .b-view{order:1}
@@ -350,8 +350,8 @@ h1,h2,p{margin:0}
 .b-mixer{order:3}
 .b-attend{order:4}
 .b-calendar{order:5}
-.b-schedule{order:7}
-.b-stop{order:8}
+.b-stop{order:7}
+.b-schedule{order:8}
 .b-room,.b-mixer,.b-attend,.b-calendar,.b-stop,.b-schedule{
   margin-top:13px;padding-top:13px;border-top:1px dashed var(--dash-2);
 }
@@ -1015,7 +1015,7 @@ h1,h2,p{margin:0}
   }
   .col-r{display:flex;flex-direction:column;padding-left:15px}
   .b-room,.b-attend,.b-calendar,.b-stop,.b-schedule,.b-mixer{order:1}
-  .b-attend,.b-room,.b-schedule{border-top:0;margin-top:0;padding-top:0}
+  .b-attend,.b-room,.b-stop{border-top:0;margin-top:0;padding-top:0}
   /* 왼쪽 열 — 출퇴근 기록장(버튼 + 주 이동 + 7줄)이 한 칸 길어진 만큼 달력 주위 틈을 줄인다 */
   .b-calendar{margin-top:6px;padding-top:8px}
   .b-view{margin-bottom:6px}
@@ -1274,26 +1274,6 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       </div>
 
       <div class="col-r">
-        <!-- 일일 시간표 -->
-        <section class="block b-schedule" id="schedule">
-          <div class="sec-head">
-            <h2>일일 시간표</h2>
-            <span class="meta">하루 계획</span>
-          </div>
-          <div class="sched">
-            <div class="wheel">
-              <svg id="wheelSvg" viewBox="0 0 260 260" role="img" aria-label="24시간 일일 시간표"></svg>
-              <div class="wheel-center" id="wheelCenter"><b>24</b><span>계획을 채워보세요</span></div>
-            </div>
-            <div class="brush-row" id="brushRow" role="group" aria-label="시간표 색 고르기"></div>
-            <p class="sched-legend" id="schedLegend">아직 계획한 시간이 없어요</p>
-            <div class="sched-foot">
-              <span class="tiny">칸을 눌러 하루 계획을 채워요</span>
-              <button class="link" id="schedClear" type="button">전체 지우기</button>
-            </div>
-          </div>
-        </section>
-
         <!-- 스톱워치 · 계획 vs 실제 -->
         <section class="block b-stop" id="stopwatch">
           <div class="sec-head">
@@ -1318,6 +1298,26 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
               <p class="cmp-note" id="cmpNote">시간표에 작업·공부 계획을 그리면 견줘 보여요</p>
             </div>
             <ul class="sw-list" id="swList" aria-label="오늘 저장한 작업 기록"></ul>
+          </div>
+        </section>
+
+        <!-- 일일 시간표 -->
+        <section class="block b-schedule" id="schedule">
+          <div class="sec-head">
+            <h2>일일 시간표</h2>
+            <span class="meta">하루 계획</span>
+          </div>
+          <div class="sched">
+            <div class="wheel">
+              <svg id="wheelSvg" viewBox="0 0 260 260" role="img" aria-label="24시간 일일 시간표"></svg>
+              <div class="wheel-center" id="wheelCenter"><b>24</b><span>계획을 채워보세요</span></div>
+            </div>
+            <div class="brush-row" id="brushRow" role="group" aria-label="시간표 색 고르기"></div>
+            <p class="sched-legend" id="schedLegend">아직 계획한 시간이 없어요</p>
+            <div class="sched-foot">
+              <span class="tiny">칸을 눌러 하루 계획을 채워요</span>
+              <button class="link" id="schedClear" type="button">전체 지우기</button>
+            </div>
           </div>
         </section>
 
