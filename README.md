@@ -192,6 +192,11 @@ tools/test_firebase.py           # 구글 로그인·Firestore 동기화 검증 
   이 컬렉션을 `onSnapshot` 으로 읽는다. 호스트 자신도 같은 방식으로 `rooms/online/seats/0`(`color: 'host'`, 이름 `하다`)에 앉아 있다고 알리고,
   창을 닫으면 지운다. 10분 넘게 신호가 없는 자리는 빈 자리로 돌린다. 손님 개인 기록(내 Google Drive 파일 하나)과
   호스트 기록(`planners/{uid}/state/studio`)은 건드리지 않는다.
+- **시간대 조명은 저절로** — 6인실도 지금 시각(05–10 오전 · 10–17 낮 · 17–20 노을 · 그 밖은 밤)에 맞춰
+  1분마다 빛이 바뀐다(탭으로 돌아오면 바로). 고르는 버튼도 저장 키도 없다 — 시계만 따른다. 방 그림·카운터 전경에는
+  밝기·색 필터, 그 위에 `pointer-events:none` 빛 레이어 한 겹: 오전은 창가에서 드는 맑은 햇살, 낮은 파스텔 그대로의
+  주광, 노을은 창밖까지 물드는 주황·살구빛, 밤은 남색 야간 톤 + 책상 촛불·스트링 라이트의 따뜻한 불빛.
+  이름표(`.seat-tag`, z 4)는 빛 레이어(3)보다 위라 밤에도 그대로 읽힌다.
 - **규칙이 없을 때** — Firestore 규칙에 `rooms/online` 이 없으면 같은 브라우저의 다른 탭·창에서 오는
   `BroadcastChannel`(`room9rock-presence`) 신호만으로 보여 주고, 방 아래에 그 사실을 한 줄로 알린다.
   `rooms/online/seats/0` 쓰기만 막혀 있어도(아래 규칙의 `>= 1` · 색 목록) 앱은 그대로 동작하며
@@ -490,6 +495,7 @@ LD_LIBRARY_PATH=/workspace/.tmp/chroot/usr/lib/x86_64-linux-gnu:/workspace/scrat
 python3 repos/studio-minihompy/tools/test_minihompy.py
 
 python3 repos/studio-minihompy/tools/test_guest.py          # 게스트 + 관리자 분리 검증
+python3 repos/studio-minihompy/tools/check_online_light.py  # 6인실 시간대 조명(시계를 고정해 네 톤 + 1분 자동 갱신)
 python3 repos/studio-minihompy/tools/test_standalone.py
 
 # 구글 로그인·동기화(가짜 Firebase SDK) — 로컬 서버를 띄워 검증한다
@@ -500,6 +506,8 @@ python3 repos/studio-minihompy/tools/test_firebase.py
 - 방 전환 `[내 1인실 | 온라인 6인실]` — 1인실 그림·손 모션 그대로 / 6인실은 호스트 + 접속 중인 손님만,
   빈 자리 이름표 없음, `접속 중 N명`·상태 배지, 창을 닫으면 그 자리가 빔, 고른 탭은 새로고침해도 유지
   (같은 브라우저 손님 = BroadcastChannel · Firestore `rooms/online/seats` 문서 두 길 모두 확인)
+- 6인실 시간대 조명 — 시계를 07:00·13:00·18:30·23:00 으로 고정하면 body 에 `tone-morning`~`tone-night` 가 저절로 붙고
+  빛 레이어 하나만 opacity 1, 고르는 칩·저장 키 0, 밤에도 이름표 대비 7.9:1 · 09:59→10:00·16:59→17:00 에 1분 만에 자동 전환
 - 390 / 430 / 768 / 820 / 1024 / 1180 / 1366px 가로 넘침 0
 - 1024px에서 좌 24% / 가운데 55% / 우 21% 3열(왼쪽 221px · 오른쪽 193px), 방이 페이지 가운데, 세 열 끝 높이 차 0px
 - 1024×768에서 세로 스크롤 없이 한 화면(출근 버튼 + 주 이동 + 7줄이 한 칸 길어진 만큼 달력 주위 틈으로 맞춤),
