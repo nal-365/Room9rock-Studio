@@ -1110,13 +1110,24 @@ body.gated{overflow:hidden}
 .room-img,.room-fore{transition:filter 1.2s ease}
 .room-lights{position:absolute;inset:0;z-index:3;pointer-events:none}
 .rl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+/* 창 밖 하늘 — 창 모양 마스크(room-6seat-window-mask.png)로 창 안에만 얹는다.
+   캐릭터(z 1)·카운터 전경(z 2)보다 아래라, 밤에도 캐릭터와 소품 색은 그대로 살아 있다. */
+.room-shade{position:absolute;inset:0;pointer-events:none}
+.rs{
+  position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:url(assets/room-6seat-window-mask.png);mask-image:url(assets/room-6seat-window-mask.png);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.rs::after{content:"";position:absolute;inset:0}
 .tone-morning .rl-morning,.tone-day .rl-day,.tone-sunset .rl-sunset,.tone-night .rl-night{opacity:1}
+.tone-sunset .rs-sunset,.tone-night .rs-night{opacity:1}
 .tone-morning .room-img{filter:brightness(1.05) saturate(1.02)}
 .tone-morning .room-fore{filter:brightness(1.05) saturate(1.02)}
-.tone-sunset .room-img{filter:brightness(.99) saturate(1.1) sepia(.14)}
-.tone-sunset .room-fore{filter:brightness(.99) saturate(1.1) sepia(.14)}
-.tone-night .room-img{filter:brightness(.72) saturate(.8) contrast(1.04)}
-.tone-night .room-fore{filter:brightness(.72) saturate(.8) contrast(1.04)}
+.tone-sunset .room-img{filter:brightness(1) saturate(1.04)}
+.tone-sunset .room-fore{filter:brightness(1) saturate(1.04)}
+.tone-night .room-img{filter:brightness(.88) saturate(.98) contrast(1.02)}
+.tone-night .room-fore{filter:brightness(.88) saturate(.98) contrast(1.02)}
 /* 오전 — 창으로 드는 맑고 산뜻한 아침 햇살 + 책상·바닥에 내려앉는 옅은 볕 */
 .rl-morning{
   background:
@@ -1139,15 +1150,25 @@ body.gated{overflow:hidden}
     linear-gradient(100deg, rgba(255,132,56,.32) 0%, rgba(255,156,84,.22) 26%, rgba(255,186,126,.08) 52%, rgba(148,94,138,.16) 100%),
     linear-gradient(180deg, rgba(255,190,130,.10) 0%, rgba(132,82,116,.03) 48%, rgba(104,62,104,.20) 100%);
 }
-/* 밤 — 남색 야간 톤 + 창밖 밤하늘 + 책상 촛불·스트링 라이트의 따뜻한 불빛 */
+/* 노을 — 창에만 노을 하늘(색조), 창가에서 방 안으로 스미는 따스한 빛은 아주 얇게 */
+.rs-sunset{background:#f0a171;mix-blend-mode:color}
+.rs-sunset::after{background:rgba(255,158,84,.14)}
+.rl-sunset{
+  background:
+    radial-gradient(26% 24% at 10% 21%, rgba(255,208,150,.26), rgba(255,190,120,.07) 60%, rgba(255,190,120,0) 84%),
+    linear-gradient(104deg, rgba(255,176,110,.13) 0%, rgba(255,194,140,.05) 32%, rgba(255,206,156,.02) 58%, rgba(208,166,180,.05) 100%),
+    linear-gradient(180deg, rgba(255,200,148,.04) 0%, rgba(168,120,146,0) 54%, rgba(142,100,134,.04) 100%);
+}
+/* 밤 — 창밖은 깊은 밤하늘, 방 안은 켜 둔 불빛 아래 포근하고 또렷하게 */
+.rs-night{background:linear-gradient(180deg,#2c417c,#33518f 60%,#3d5d9e);mix-blend-mode:multiply}
+.rs-night::after{background:rgba(8,14,40,.28)}
 .rl-night{
   background:
-    radial-gradient(32% 38% at 20% 31%, rgba(6,12,38,.60), rgba(8,16,48,.32) 56%, rgba(8,16,48,0) 88%),
-    radial-gradient(22% 18% at 50.5% 44%, rgba(255,201,104,.56), rgba(255,188,92,.20) 46%, rgba(255,176,80,0) 78%),
-    radial-gradient(62% 34% at 49% 45%, rgba(255,180,96,.22), rgba(255,170,80,0) 72%),
-    radial-gradient(28% 26% at 57% 19%, rgba(255,214,146,.28), rgba(255,206,130,0) 74%),
-    linear-gradient(180deg, rgba(16,26,74,.54) 0%, rgba(16,26,78,.58) 52%, rgba(18,28,72,.66) 100%),
-    radial-gradient(128% 104% at 50% 38%, rgba(4,8,26,0) 34%, rgba(6,12,38,.3) 70%, rgba(4,8,26,.5) 100%);
+    radial-gradient(26% 21% at 50.5% 44%, rgba(255,208,124,.58), rgba(255,194,102,.24) 46%, rgba(255,182,88,0) 80%),
+    radial-gradient(66% 42% at 49% 46%, rgba(255,192,116,.20), rgba(255,180,96,.08) 58%, rgba(255,174,84,0) 78%),
+    radial-gradient(30% 22% at 57% 18%, rgba(255,226,166,.24), rgba(255,214,148,.12) 54%, rgba(255,210,134,0) 80%),
+    linear-gradient(180deg, rgba(30,44,108,.06) 0%, rgba(28,42,102,.05) 52%, rgba(24,36,94,.09) 100%),
+    radial-gradient(130% 106% at 50% 38%, rgba(6,12,38,0) 44%, rgba(10,18,52,.10) 74%, rgba(8,14,44,.22) 100%);
 }
 .room-img{
   position:absolute;inset:0;width:100%;height:100%;z-index:0;
@@ -1414,6 +1435,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
         <div class="room room6">
           <img class="room-img" src="assets/room-6seat.webp" width="1402" height="1122"
                alt="6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 빈 책상 여섯 자리가 놓여 있고, 왼쪽 창가 첫 자리는 호스트 자리, 나머지 다섯 자리는 게스트 자리다">
+          <div class="room-shade" aria-hidden="true"><i class="rs rs-sunset"></i><i class="rs rs-night"></i></div>
           <div class="seats" id="seats" aria-label="6인실 자리"></div>
           <img class="room-fore" src="assets/room-6seat-fore.webp" width="1402" height="1122"
                alt="" aria-hidden="true" draggable="false">

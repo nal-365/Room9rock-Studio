@@ -438,6 +438,63 @@ h1,h2,p{margin:0}
   object-fit:contain;display:block;pointer-events:none;
   -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
 }
+/* ---------- 온라인 6인실 시간대 조명 (오전 · 낮 · 노을 · 밤) ----------
+   body.tone-* 에 맞춰 방 그림·카운터 필터와 빛 레이어가 바뀐다.
+   창 밖 하늘은 창 모양 마스크(room-6seat-window-mask.png)로 창 안에만 얹고,
+   캐릭터(z 1)·카운터 전경(z 2)보다 아래에 둔다 — 밤에도 캐릭터와 소품 색은 그대로 살아 있다. */
+.room-img,.room-fore{transition:filter 1.2s ease}
+.room-shade{position:absolute;inset:0;pointer-events:none}
+.rs{
+  position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:url(../assets/room-6seat-window-mask.png);mask-image:url(../assets/room-6seat-window-mask.png);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.rs::after{content:"";position:absolute;inset:0}
+.room-lights{position:absolute;inset:0;z-index:3;pointer-events:none}
+.rl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.tone-morning .rl-morning,.tone-day .rl-day,.tone-sunset .rl-sunset,.tone-night .rl-night{opacity:1}
+.tone-sunset .rs-sunset,.tone-night .rs-night{opacity:1}
+.tone-morning .room-img{filter:brightness(1.05) saturate(1.02)}
+.tone-morning .room-fore{filter:brightness(1.05) saturate(1.02)}
+.tone-sunset .room-img{filter:brightness(1) saturate(1.04)}
+.tone-sunset .room-fore{filter:brightness(1) saturate(1.04)}
+.tone-night .room-img{filter:brightness(.88) saturate(.98) contrast(1.02)}
+.tone-night .room-fore{filter:brightness(.88) saturate(.98) contrast(1.02)}
+/* 오전 — 창으로 드는 맑고 산뜻한 아침 햇살 + 책상·바닥에 내려앉는 옅은 볕 */
+.rl-morning{
+  background:
+    radial-gradient(44% 50% at 12% 26%, rgba(255,246,214,.52), rgba(255,244,206,.20) 44%, rgba(255,244,206,0) 74%),
+    radial-gradient(24% 13% at 35% 63%, rgba(255,238,196,.22), rgba(255,238,196,0) 76%),
+    linear-gradient(104deg, rgba(255,238,216,.20) 0%, rgba(255,244,228,.12) 30%, rgba(255,249,238,.05) 54%, rgba(232,244,255,.04) 78%, rgba(232,244,255,0) 96%),
+    linear-gradient(180deg, rgba(255,240,224,.08) 0%, rgba(255,246,232,.03) 50%, rgba(226,240,255,.05) 100%);
+}
+/* 낮 — 파스텔 방 그대로, 창가에서 스며드는 깨끗한 주광만 아주 옅게 */
+.rl-day{
+  background:
+    radial-gradient(52% 56% at 6% 18%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 46%);
+}
+/* 노을 — 창에만 노을 하늘(색조), 창가에서 방 안으로 스미는 따스한 빛은 아주 얇게 */
+.rs-sunset{background:#f0a171;mix-blend-mode:color}
+.rs-sunset::after{background:rgba(255,158,84,.14)}
+.rl-sunset{
+  background:
+    radial-gradient(26% 24% at 10% 21%, rgba(255,208,150,.26), rgba(255,190,120,.07) 60%, rgba(255,190,120,0) 84%),
+    linear-gradient(104deg, rgba(255,176,110,.13) 0%, rgba(255,194,140,.05) 32%, rgba(255,206,156,.02) 58%, rgba(208,166,180,.05) 100%),
+    linear-gradient(180deg, rgba(255,200,148,.04) 0%, rgba(168,120,146,0) 54%, rgba(142,100,134,.04) 100%);
+}
+/* 밤 — 창밖은 깊은 밤하늘, 방 안은 켜 둔 불빛 아래 포근하고 또렷하게 */
+.rs-night{background:linear-gradient(180deg,#2c417c,#33518f 60%,#3d5d9e);mix-blend-mode:multiply}
+.rs-night::after{background:rgba(8,14,40,.28)}
+.rl-night{
+  background:
+    radial-gradient(26% 21% at 50.5% 44%, rgba(255,208,124,.58), rgba(255,194,102,.24) 46%, rgba(255,182,88,0) 80%),
+    radial-gradient(66% 42% at 49% 46%, rgba(255,192,116,.20), rgba(255,180,96,.08) 58%, rgba(255,174,84,0) 78%),
+    radial-gradient(30% 22% at 57% 18%, rgba(255,226,166,.24), rgba(255,214,148,.12) 54%, rgba(255,210,134,0) 80%),
+    linear-gradient(180deg, rgba(30,44,108,.06) 0%, rgba(28,42,102,.05) 52%, rgba(24,36,94,.09) 100%),
+    radial-gradient(130% 106% at 50% 38%, rgba(6,12,38,0) 44%, rgba(10,18,52,.10) 74%, rgba(8,14,44,.22) 100%);
+}
 .seats{position:absolute;inset:0;pointer-events:none}
 .seat{position:absolute;inset:0}
 /* 캐릭터 — 게스트 페이지와 같은 % 좌표·% 키. --y 는 책상선 아래로 내려 앉힌 캐릭터의 아래 끝 */
@@ -486,7 +543,8 @@ h1,h2,p{margin:0}
 }
 /* 이름표 — 머리 위에 띄워 옆 자리·머그컵과 겹치지 않게. 빈 자리에는 붙지 않는다 */
 .seat-tag{
-  position:absolute;left:var(--x);top:calc(var(--y) - var(--h) - 0.5%);z-index:3;
+  /* 시간대 빛 레이어(z 3) 위 — 밤에도 이름표는 그대로 읽힌다 */
+  position:absolute;left:var(--x);top:calc(var(--y) - var(--h) - 0.5%);z-index:4;
   transform:translate(-50%,-100%);
   display:inline-block;max-width:12%;
   padding:0.5px 4px 1px;border-radius:999px;
@@ -1219,9 +1277,11 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
             <div class="room room6">
               <img class="room-img" src="../assets/room-6seat.webp" width="1402" height="1122"
                    alt="온라인 6인실 방구석 작업실 — 대칭 ㄱ자 카운터에 빈 책상 여섯 자리가 있고, 왼쪽 창가 첫 자리는 호스트, 나머지 다섯 자리에 접속 중인 손님이 앉는다">
+              <div class="room-shade" aria-hidden="true"><i class="rs rs-sunset"></i><i class="rs rs-night"></i></div>
               <div class="seats" id="onlineSeats" aria-label="온라인 6인실 자리"></div>
               <img class="room-fore" src="../assets/room-6seat-fore.webp" width="1402" height="1122"
                    alt="" aria-hidden="true" draggable="false">
+              <div class="room-lights" aria-hidden="true"><i class="rl rl-morning"></i><i class="rl rl-day"></i><i class="rl rl-sunset"></i><i class="rl rl-night"></i></div>
             </div>
             <div class="room-pose" id="hostPose" role="group" aria-label="호스트 하다 상태 고르기">
               <span class="pose-label">호스트 하다</span>
