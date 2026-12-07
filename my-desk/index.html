@@ -496,8 +496,9 @@ h1,h2,p{margin:0}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 2px 5px -4px rgba(43,58,35,.5);
 }
-.seat-tag.guest{background:var(--tint);border:1px solid #8FAE8C;color:var(--ink-sage);font-weight:800}
-.seat-tag.host{background:rgba(253,251,244,.86);border:1px dashed rgba(120,110,95,.34);color:var(--faint-3);letter-spacing:.02em}
+.seat-tag.guest{background:#FFFDF6;border:1px solid #8FAE8C;color:var(--ink-sage);font-weight:800}
+/* 호스트 이름표 — 게스트 페이지와 같은 또렷한 모양: 불투명한 하늘빛 바탕 + 진한 글씨 + 하늘색 실선 */
+.seat-tag.host{background:#F2F7FB;border:1px solid #8AB6D9;color:#2E4A62;font-weight:800;letter-spacing:.01em}
 /* 책상 위 아이템 — 앉은 사람의 상태에 맞춰 그 자리 책상 위에만 (빈 자리에는 없다) */
 .seat-item{
   position:absolute;left:var(--ix);bottom:calc(100% - var(--iy));

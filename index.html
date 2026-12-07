@@ -1188,15 +1188,16 @@ body.gated{overflow:hidden}
   color:var(--ink-sage);font-weight:800;
   box-shadow:0 0 0 1.5px rgba(var(--sage-rgb),.16);
 }
+/* 호스트 이름표 — 방 그림 위에서도 또렷하게: 불투명한 하늘빛 바탕 + 진한 글씨 + 하늘색 실선 */
 .seat-tag.host{
-  background:rgba(253,251,244,.86);border:1px dashed rgba(120,110,95,.34);
-  color:var(--faint-3);letter-spacing:.02em;
+  background:#F2F7FB;border:1px solid #8AB6D9;
+  color:#2E4A62;font-weight:800;letter-spacing:.01em;
 }
 .seat-tag.host b{font-weight:800;color:var(--ink-soft)}
-/* 다른 자리에 앉은 손님 — 내 이름표(초록 테)와 구분되는 담백한 이름표 */
+/* 다른 자리에 앉은 손님 — 내 이름표(초록 테)와 구분되는 담백한 이름표 (불투명 바탕 + 또렷한 글씨) */
 .seat-tag.guest{
-  background:rgba(255,253,246,.94);border:1px solid rgba(120,110,95,.26);
-  color:var(--ink-soft);
+  background:#FFFDF6;border:1px solid #D6CBB6;
+  color:var(--ink);
 }
 /* 좁은 화면 — 자리 간격(방 폭의 약 10%) 안에 들어가게 이름표를 더 줄인다 */
 @media (max-width:420px){
