@@ -2142,6 +2142,13 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
 
   function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function toMin(t) { var p = String(t).split(':'); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); }
+  /* 자정을 넘긴 세션 — 22:00 → 01:30 은 음수(-1230)가 아니라 3시간 30분 */
+  function workDiff(inT, outT) {
+    var d = toMin(outT) - toMin(inT);
+    if (d < 0) d += 1440;
+    return d;
+  }
+  function prevKey() { var d = now(); d.setDate(d.getDate() - 1); return dateKey(d); }
   function durText(mins) {
     if (mins <= 0) return '1분 이내';
     var h = Math.floor(mins / 60), m = mins % 60;
@@ -2155,14 +2162,23 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     if (h < 0.1) h = 0.1;
     return (h === Math.floor(h) ? String(h) : h.toFixed(1)) + 'H';
   }
+  /* 그 줄의 근무 시간(분) — 퇴근했으면 in~out(자정 넘김 포함), 아직 이어지는 세션이면 지금까지 */
   function workMins(e, k, todayK) {
     if (!e || !e['in']) return null;
-    if (e.out) return Math.max(0, toMin(e.out) - toMin(e['in']));
-    if (k === todayK) return Math.max(0, toMin(hhmm(now())) - toMin(e['in']));
-    return null;
+    if (e.out) return Math.max(0, workDiff(e['in'], e.out));
+    if (k === todayK || activeWorkEntry() === e) return Math.max(0, workDiff(e['in'], hhmm(now())));
+    return null;   /* 지난 날에 퇴근 없이 남은 기록 — 언제 끝났는지 알 수 없어 표시하지 않는다 */
   }
   function workEntry(k) {
     for (var i = 0; i < worklog.length; i++) if (worklog[i].date === k) return worklog[i];
+    return null;
+  }
+  /* 지금 이어지고 있는 근무 — 오늘 출근해 아직 퇴근 전인 기록, 없으면 어제(자정 전) 출근해 아직 퇴근 전인 기록 */
+  function activeWorkEntry() {
+    var e = workEntry(dateKey(now()));
+    if (e && e['in'] && !e.out) return e;
+    var y = workEntry(prevKey());
+    if (y && y['in'] && !y.out) return y;
     return null;
   }
   function saveWork() {
@@ -2268,16 +2284,17 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
   function paintWork(justChecked) {
     var k = dateKey(now());
     var e = workEntry(k);
-    if (!e) {
+    var act = activeWorkEntry();
+    if (!act && !e) {
       workBtnLabel.textContent = '출근하기';
       workMark.textContent = '▶';
       workBtn.classList.remove('is-out');
       workBtn.setAttribute('aria-label', '출근 기록하기');
-    } else if (!e.out) {
+    } else if (act) {
       workBtnLabel.textContent = '퇴근하기';
       workMark.textContent = '■';
       workBtn.classList.add('is-out');
-      workBtn.setAttribute('aria-label', '퇴근 기록하기');
+      workBtn.setAttribute('aria-label', act.date === k ? '퇴근 기록하기' : '어제 출근한 기록에 퇴근 기록하기');
     } else {
       workBtnLabel.textContent = '다시 출근';
       workMark.textContent = '▶';
@@ -2299,17 +2316,21 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     if (again) toast('다시 출근 ' + t + ' · 오늘 기록을 이어서 적어요');
     else toast('출근 ' + t + (attended ? ' · 오늘 출석도 체크했어요 ✓' : ''));
   }
-  function clockOut() {
-    var e = workEntry(dateKey(now()));
+  /* 퇴근 — 오늘 기록이 없으면 어제 자정 전에 출근한(아직 퇴근 전인) 기록에 찍는다 */
+  function clockOut(target) {
+    var e = target || activeWorkEntry();
     if (!e || !e['in']) { toast('출근 기록이 없어요'); return; }
+    var kToday = dateKey(now());
     e.out = hhmm(now());
     saveWork();
     paintWork();
-    toast('퇴근 ' + e.out + ' · ' + durText(toMin(e.out) - toMin(e['in'])) + ' 일했어요');
+    var from = e.date === kToday ? '' :
+      ' (' + Number(e.date.slice(5, 7)) + '/' + Number(e.date.slice(8, 10)) + ' ' + e['in'] + ' 출근분)';
+    toast('퇴근 ' + e.out + ' · ' + durText(workDiff(e['in'], e.out)) + ' 일했어요' + from);
   }
   workBtn.addEventListener('click', function () {
-    var e = workEntry(dateKey(now()));
-    if (e && e['in'] && !e.out) clockOut(); else clockIn();
+    var act = activeWorkEntry();
+    if (act) clockOut(act); else clockIn();
   });
 
   var workArmed = false, workArmTimer = null;
@@ -2320,8 +2341,17 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     workReset.title = '오늘 기록 지우기';
   }
   workReset.addEventListener('click', function () {
-    var k = dateKey(now());
-    if (!workEntry(k)) { toast('오늘 기록이 없어요'); return; }
+    var kToday = dateKey(now());
+    /* 오늘 기록이 없어도 어제 자정 전 출근분이 아직 근무 중이면 그 줄을 지운다 */
+    var target = workEntry(kToday) || activeWorkEntry();
+    if (!target) {
+      if (workArmed) disarmWork();
+      toast('오늘 기록이 없어요');
+      return;
+    }
+    var k = target.date;
+    var when = k === kToday ? '오늘' :
+      '어제(' + Number(k.slice(5, 7)) + '/' + Number(k.slice(8, 10)) + ')';
     if (!workArmed) {
       workArmed = true;
       workReset.classList.add('armed');
@@ -2329,7 +2359,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
       workReset.title = '한 번 더 누르면 지워요';
       clearTimeout(workArmTimer);
       workArmTimer = setTimeout(disarmWork, 2800);
-      toast('한 번 더 누르면 오늘 출퇴근 기록을 지워요');
+      toast('한 번 더 누르면 ' + when + ' 출퇴근 기록을 지워요');
       return;
     }
     clearTimeout(workArmTimer);
@@ -2337,7 +2367,7 @@ try{var tSes=sessionStorage.getItem('guest_minihompy.v1.theme'),tOld=tSes===null
     saveWork();
     disarmWork();
     paintWork();
-    toast('오늘 출퇴근 기록을 지웠어요');
+    toast(when + ' 출퇴근 기록을 지웠어요');
   });
 
   /* ---------- 뽀모도로 ---------- */
