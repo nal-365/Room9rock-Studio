@@ -1991,10 +1991,10 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
       if (k === todayK) cls += ' today';
       if (k > todayK) cls += ' future';
       if (justChecked && k === todayK) cls += ' just';
-      var times;
+      var times, isLive = !!(e && !e.out && activeWorkEntry() === e);
       if (!e) times = '<span class="wt none">—</span>';
       else if (!e.out) times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> ' +
-        '<span class="live">근무 중</span></span>';
+        '<span class="live">' + (isLive ? '근무 중' : '미퇴근') + '</span></span>';
       else times = '<span class="wt"><b>' + e['in'] + '</b> <span class="ar">→</span> <b>' + e.out + '</b></span>';
       /* 근무 시간 — 줄 오른쪽 끝. 근무 중인 오늘 줄은 지금까지(1분마다 갱신) */
       var mins = workMins(e, k, todayK);
@@ -2002,7 +2002,7 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
         '<span class="wdur' + (e && !e.out ? ' live' : '') + '" aria-hidden="true">' + durHours(mins) + '</span>';
       var label = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[i] + '요일 · ' +
         (has ? '출석' : '미출석') + ' · ' +
-        (!e ? '출퇴근 기록 없음' : e['in'] + ' 출근' + (e.out ? ' ' + e.out + ' 퇴근' : ' 근무 중')) +
+        (!e ? '출퇴근 기록 없음' : e['in'] + ' 출근' + (e.out ? ' ' + e.out + ' 퇴근' : (isLive ? ' 근무 중' : ' 미퇴근'))) +
         (mins === null ? '' : ' · 근무 ' + durText(mins));
       html += '<button type="button" class="' + cls + '" data-date="' + k + '" aria-pressed="' + (has ? 'true' : 'false') +
         '" aria-label="' + label + '">' +
