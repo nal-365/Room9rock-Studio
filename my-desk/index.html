@@ -2603,7 +2603,8 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
   }).slice(-ACT_LIMIT);
 
   /* ---------- 요일 블럭 — 월~일 7×5 미니 격자 ----------
-     트랙·기본 35블록 배치는 mini-apps/weekly-blocks 와 같다.
+     트랙 8종은 mini-apps/weekly-blocks 와 같고, 기본 35블록 배치는
+     사용자가 '🗓️ 요일 블록 시간표' 미니앱에 설정해 둔 배치 그대로다.
      바꾼 블럭만 localStorage(minihompy.v1.wblocks) 와
      클라우드 planners/{uid}/state/studio 에 함께 남는다. */
   var WB_DAYS = [
@@ -2629,15 +2630,16 @@ try{var t=JSON.parse(localStorage.getItem('minihompy.v1.theme'));if(t==='sky'){d
     health:   { name: '건강/기타',  one: '건', short: '건강',     emoji: '🌿' },
     chore:    { name: '집안일',     one: '집', short: '집안일',   emoji: '🧹' }
   };
-  /* 기본 35블록 — 월·화·수·목·금·토·일 × 5시간대 (weekly-blocks DEF 와 동일) */
+  /* 기본 35블록 — 월·화·수·목·금·토·일 × 5시간대
+     (🗓️ 요일 블록 시간표 미니앱에 설정해 둔 현재 배치) */
   var WB_DEF = [
-    ['study', 'rest', 'emo',     'health', 'store'],
-    ['study', 'rest', 'emo',     'health', 'store'],
-    ['study', 'rest', 'emo',     'health', 'class101'],
-    ['study', 'rest', 'content', 'health', 'content'],
-    ['study', 'rest', 'store',   'health', 'content'],
-    ['rest',  'rest', 'rest',    'rest',   'rest'],
-    ['rest',  'rest', 'rest',    'rest',   'rest']
+    ['study', 'rest', 'emo',      'health', 'store'],
+    ['study', 'rest', 'emo',      'health', 'store'],
+    ['study', 'rest', 'emo',      'health', 'store'],
+    ['study', 'rest', 'content',  'health', 'content'],
+    ['study', 'rest', 'class101', 'health', 'class101'],
+    ['study', 'rest', 'class101', 'health', 'class101'],
+    ['study', 'rest', 'content',  'health', 'content']
   ];
   var WB_TODAY = (now().getDay() + 6) % 7;   /* 0 = 월 … 6 = 일 */
 
